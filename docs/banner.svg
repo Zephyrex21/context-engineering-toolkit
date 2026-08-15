@@ -1,54 +1,50 @@
-<svg width="1200" height="400" viewBox="0 0 1200 400" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="400" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#0B0E14"/>
-      <stop offset="100%" stop-color="#000000"/>
-    </linearGradient>
-    <radialGradient id="orb1" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0%" stop-color="#0A84FF" stop-opacity="0.5"/>
-      <stop offset="60%" stop-color="#0A84FF" stop-opacity="0.18"/>
-      <stop offset="100%" stop-color="#0A84FF" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="orb2" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0%" stop-color="#30D158" stop-opacity="0.35"/>
-      <stop offset="60%" stop-color="#30D158" stop-opacity="0.12"/>
-      <stop offset="100%" stop-color="#30D158" stop-opacity="0"/>
-    </radialGradient>
-  </defs>
-
-  <rect width="1200" height="400" fill="url(#bg)"/>
-
-  <!-- ambient orbs, same signature language as the app itself — soft radial
-       falloff instead of a blur filter, since filter support is inconsistent
-       across SVG sanitizers/renderers (including GitHub's) -->
-  <circle cx="120" cy="80" r="260" fill="url(#orb1)"/>
-  <circle cx="1080" cy="340" r="280" fill="url(#orb2)"/>
-  <circle cx="950" cy="60" r="200" fill="url(#orb1)"/>
-
-  <!-- logomark: three tapering bars, same as the app's real logo -->
-  <g transform="translate(90, 130)">
-    <rect x="0" y="0" width="120" height="21" rx="10.5" fill="white" fill-opacity="0.95"/>
-    <rect x="20" y="36" width="80" height="21" rx="10.5" fill="white" fill-opacity="0.78"/>
-    <rect x="40" y="72" width="40" height="21" rx="10.5" fill="white" fill-opacity="0.6"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="500" viewBox="0 0 1600 500">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F3F5F8"/><stop offset="55%" stop-color="#E8ECF2"/><stop offset="100%" stop-color="#DDE3EB"/></linearGradient>
+  <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#5A55D6"/><stop offset="100%" stop-color="#2D8CFF"/></linearGradient>
+  <radialGradient id="glow"><stop offset="0%" stop-color="#6D68E8" stop-opacity=".18"/><stop offset="100%" stop-color="#6D68E8" stop-opacity="0"/></radialGradient>
+  <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="12" stdDeviation="18" flood-color="#9BA5B5" flood-opacity=".32"/><feDropShadow dx="-6" dy="-6" stdDeviation="12" flood-color="#FFFFFF" flood-opacity=".75"/></filter>
+  <style>
+    .micro{font:700 13px "Plus Jakarta Sans",Arial,sans-serif;letter-spacing:3px;fill:#5953C9}
+    .title{font:700 68px "Plus Jakarta Sans",Arial,sans-serif;fill:#2D3342}
+    .sub{font:500 23px "Plus Jakarta Sans",Arial,sans-serif;fill:#687081}
+    .pill{font:700 12px "Plus Jakarta Sans",Arial,sans-serif;letter-spacing:1px;fill:#5F6675}
+    .ui{font:600 11px "JetBrains Mono",Consolas,monospace;fill:#687182}
+  </style>
+</defs>
+<rect width="1600" height="500" rx="28" fill="url(#bg)"/>
+<circle cx="1370" cy="50" r="360" fill="url(#glow)"/><circle cx="170" cy="480" r="150" fill="#F7F8FB" opacity=".8"/>
+<g opacity=".10" stroke="#8A94A6" stroke-width="1"><path d="M0 100H1600M0 200H1600M0 300H1600M0 400H1600"/><path d="M120 0V500M240 0V500M360 0V500M480 0V500M600 0V500M720 0V500M840 0V500M960 0V500M1080 0V500M1200 0V500M1320 0V500M1440 0V500"/></g>
+<g transform="translate(88,82)">
+  <text x="0" y="0" class="micro">CONTEXT ENGINEERING TOOLKIT</text>
+  <text x="0" y="88" class="title">Context Toolkit</text>
+  <text x="0" y="130" class="sub">Select the signal. Compress the noise. Summarize what matters.</text>
+  <text x="0" y="164" class="sub">Then evaluate whether the engineered context actually improves the answer.</text>
+  <g transform="translate(0,208)">
+    <rect x="0" y="0" width="108" height="34" rx="17" fill="#F7F8FC" stroke="#CDD4DF"/><text x="54" y="22" text-anchor="middle" class="pill">SELECTION</text>
+    <rect x="120" y="0" width="118" height="34" rx="17" fill="#F7F8FC" stroke="#CDD4DF"/><text x="179" y="22" text-anchor="middle" class="pill">COMPRESSION</text>
+    <rect x="250" y="0" width="120" height="34" rx="17" fill="#F7F8FC" stroke="#CDD4DF"/><text x="310" y="22" text-anchor="middle" class="pill">SUMMARIZATION</text>
+    <rect x="382" y="0" width="105" height="34" rx="17" fill="#F7F8FC" stroke="#CDD4DF"/><text x="434" y="22" text-anchor="middle" class="pill">EVALUATION</text>
   </g>
-
-  <!-- wordmark + tagline -->
-  <text x="90" y="270" font-family="Helvetica, Arial, sans-serif" font-size="52" font-weight="600" fill="white" letter-spacing="-1">
-    Context Toolkit
-  </text>
-  <text x="90" y="308" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#98989D">
-    Send your model exactly what it needs. Nothing else.
-  </text>
-
-  <!-- stat chips -->
-  <g font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="13" fill="#0A84FF">
-    <rect x="90" y="330" width="88" height="30" rx="15" fill="#0A84FF" fill-opacity="0.15"/>
-    <text x="106" y="349">$0 infra</text>
-
-    <rect x="188" y="330" width="96" height="30" rx="15" fill="#30D158" fill-opacity="0.15"/>
-    <text x="204" y="349" fill="#30D158">7 tools</text>
-
-    <rect x="294" y="330" width="150" height="30" rx="15" fill="#0A84FF" fill-opacity="0.15"/>
-    <text x="310" y="349">45 tests passing</text>
-  </g>
+</g>
+<g transform="translate(1000,70)" filter="url(#shadow)">
+  <rect x="0" y="0" width="500" height="360" rx="30" fill="#F7F8FB"/>
+  <rect x="24" y="24" width="452" height="312" rx="24" fill="#F1F3F7" stroke="#D6DBE4"/>
+  <text x="50" y="58" class="ui">CONTEXT PIPELINE</text>
+  <rect x="50" y="82" width="186" height="54" rx="15" fill="#ECEAFE" stroke="#C9C4F5"/>
+  <text x="68" y="104" class="ui">SELECT</text><text x="68" y="123" class="ui">embeddings + MMR</text>
+  <path d="M236 109H270" stroke="url(#accent)" stroke-width="3"/>
+  <rect x="270" y="82" width="180" height="54" rx="15" fill="#EAF0FA" stroke="#C6D2E5"/>
+  <text x="288" y="104" class="ui">COMPRESS</text><text x="288" y="123" class="ui">extractive reduction</text>
+  <path d="M360 136V164" stroke="#8C94A4" stroke-width="2"/>
+  <rect x="50" y="164" width="400" height="54" rx="15" fill="#EEF7F2" stroke="#C4DDCE"/>
+  <text x="68" y="186" class="ui">SUMMARIZE WHEN NEEDED</text><text x="68" y="205" class="ui">LLM only if extraction falls short</text>
+  <path d="M250 218V246" stroke="#8C94A4" stroke-width="2"/>
+  <rect x="50" y="246" width="400" height="52" rx="15" fill="#FFF4E7" stroke="#E6CFB1"/>
+  <text x="68" y="268" class="ui">EVALUATE</text><text x="68" y="287" class="ui">raw vs engineered answer quality</text>
+  <circle cx="430" cy="48" r="6" fill="#4CBF84"/>
+  <text x="412" y="68" class="ui" text-anchor="end">LOCAL-FIRST</text>
+</g>
+<text x="88" y="450" class="micro" opacity=".70">TOKEN BUDGETS • MMR • LOCAL EMBEDDINGS • EXTRACTIVE COMPRESSION • LLM EVALUATION</text>
+<text x="1498" y="450" text-anchor="end" class="ui" opacity=".52">CONTEXT TOOLKIT</text>
 </svg>
