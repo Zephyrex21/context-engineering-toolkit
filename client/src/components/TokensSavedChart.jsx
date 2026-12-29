@@ -56,10 +56,10 @@ export default function TokensSavedChart({ timeline }) {
             dataKey="timestamp"
             tickFormatter={formatTimestamp}
             stroke={colors.axis}
-            tick={{ fontSize: 10, fontFamily: "monospace" }}
+            tick={{ fontSize: 10, fontFamily: '"JetBrains Mono Studio", Consolas, monospace' }}
             minTickGap={40}
           />
-          <YAxis stroke={colors.axis} tick={{ fontSize: 10, fontFamily: "monospace" }} width={40} />
+          <YAxis stroke={colors.axis} tick={{ fontSize: 10, fontFamily: '"JetBrains Mono Studio", Consolas, monospace' }} width={40} />
           <Tooltip content={<CustomTooltip />} />
           <Area
             type="monotone"

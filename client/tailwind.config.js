@@ -15,16 +15,8 @@ export default {
         danger: "rgb(var(--color-danger) / <alpha-value>)",
       },
       fontFamily: {
-        sans: [
-          "-apple-system",
-          "BlinkMacSystemFont",
-          '"SF Pro Display"',
-          '"SF Pro Text"',
-          "Inter",
-          "ui-sans-serif",
-          "sans-serif",
-        ],
-        mono: ["'JetBrains Mono'", "ui-monospace", "SFMono-Regular", "monospace"],
+        sans: ['"Inter Studio"', "Arial", "Helvetica", "sans-serif"],
+        mono: ['"JetBrains Mono Studio"', "Consolas", '"Liberation Mono"', "monospace"],
       },
       boxShadow: {
         card: "0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px -8px rgb(0 0 0 / 0.10)",

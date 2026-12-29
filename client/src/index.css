@@ -1,3 +1,19 @@
+/* Self-hosted, Latin variable fonts; licenses in public/fonts. */
+@font-face {
+  font-family: "Inter Studio";
+  src: url("/fonts/inter-latin-6.0.1.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono Studio";
+  src: url("/fonts/jetbrains-mono-latin-6.0.1.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -26,6 +42,7 @@
   }
 
   html {
+    @apply font-sans;
     color-scheme: light;
   }
   html.dark {
@@ -35,6 +52,14 @@
   body {
     @apply bg-void text-ink font-sans antialiased;
     transition: background-color 0.25s ease, color 0.25s ease;
+  }
+
+  button, input, select, textarea {
+    font-family: inherit;
+  }
+
+  code, pre, kbd, samp {
+    @apply font-mono;
   }
 
   ::selection {
