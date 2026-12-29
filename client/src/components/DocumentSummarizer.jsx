@@ -134,6 +134,7 @@ export function DocumentSummarizer({ apiKey, provider }) {
             <span className="text-[11px] tracking-[0.18em] text-mute uppercase block mb-2">
               Summary
             </span>
+            {result.budgetTrimmed && <p role="status" className="text-xs text-mute mb-2">Provider exceeded the requested budget; the summary was shortened locally. Review retained facts.</p>}
             <p className="text-[14px] leading-relaxed text-ink/90 whitespace-pre-wrap">
               {result.summary}
             </p>

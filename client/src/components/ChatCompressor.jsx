@@ -169,6 +169,7 @@ export function ChatCompressor({ apiKey, provider }) {
             <span className="text-[11px] tracking-[0.18em] text-mute uppercase">
               Compressed conversation
             </span>
+            {result.budgetTrimmed && <p role="status" className="text-xs text-mute">Provider summary was shortened to the requested budget. Review retained facts.</p>}
             {result.compressedMessages.map((m, i) => (
               <div
                 key={i}

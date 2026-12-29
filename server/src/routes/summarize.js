@@ -8,6 +8,7 @@ const MAX_CHARS = 200_000;
 const MAX_MESSAGES = 200;
 
 function llmErrorResponse(res, err) {
+  if (err.status === 413) return res.status(413).json({ error: err.message });
   if (err.code === "NO_LLM_CONFIGURED") {
     return res.status(503).json({ error: err.message, code: err.code });
   }
@@ -38,6 +39,7 @@ summarizeRouter.post("/document", async (req, res) => {
     return res.status(400).json({ error: "`budget` must be an integer from 1 to 16000." });
   }
 
+  if (chunkTokens !== undefined && (!Number.isSafeInteger(chunkTokens) || chunkTokens < 16 || chunkTokens > 4000)) return res.status(400).json({ error: "chunkTokens must be 16–4000." });
   try {
     const result = await summarizeDocument({
       text,
@@ -63,11 +65,13 @@ summarizeRouter.post("/chat", async (req, res) => {
     return res.status(413).json({ error: `Too many messages — limit is ${MAX_MESSAGES} for this demo.` });
   }
   for (const m of messages) {
-    if (typeof m.role !== "string" || typeof m.content !== "string") {
+    if (!m || typeof m.role !== "string" || typeof m.content !== "string") {
       return res.status(400).json({ error: "Each message needs `role` and `content` strings." });
     }
   }
 
+  if (keepRecent !== undefined && (!Number.isSafeInteger(keepRecent) || keepRecent < 0 || keepRecent > 200)) return res.status(400).json({ error: "keepRecent must be 0–200." });
+  if (targetSummaryTokens !== undefined && (!Number.isSafeInteger(targetSummaryTokens) || targetSummaryTokens < 1 || targetSummaryTokens > 16000)) return res.status(400).json({ error: "targetSummaryTokens must be 1–16000." });
   try {
     const result = await compressChatHistory({
       messages,

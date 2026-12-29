@@ -9,6 +9,21 @@ import { callLLM } from "./llmClient.js";
 // document summarization request from eating the whole per-minute budget.
 const MAX_MAP_CHUNKS = 6;
 
+// Provider output is advisory; enforce the selected tokenizer budget locally.
+export function enforceSummaryBudget(text, budget, model = "gpt-4") {
+  if (countTokens(text, model).count <= budget) return { text, budgetTrimmed: false };
+  const characters = Array.from(text);
+  let lo = 0, hi = characters.length;
+  while (lo < hi) {
+    const mid = Math.ceil((lo + hi) / 2);
+    if (countTokens(characters.slice(0, mid).join(""), model).count <= budget) lo = mid;
+    else hi = mid - 1;
+  }
+  let fitted = characters.slice(0, lo).join("").trimEnd();
+  while (countTokens(fitted, model).count > budget && lo > 0) fitted = characters.slice(0, --lo).join("").trimEnd();
+  return { text: fitted, budgetTrimmed: true };
+}
+
 function chunkSummaryPrompt(text, targetTokens) {
   return `Summarize the following text in about ${targetTokens} tokens or fewer. Preserve concrete facts, numbers, and names. Output only the summary, with no preamble or commentary.\n\nTEXT:\n${text}`;
 }
@@ -56,11 +71,13 @@ export async function summarizeDocument({
     };
   }
 
-  const chunks = chunkText(text, { maxTokens: chunkTokens, overlapSentences: 0, model }).slice(
-    0,
-    MAX_MAP_CHUNKS
-  );
-  const perChunkBudget = Math.max(Math.floor(budget / chunks.length), 30);
+  const chunks = chunkText(text, { maxTokens: chunkTokens, overlapSentences: 0, model });
+  if (chunks.length > MAX_MAP_CHUNKS) {
+    const error = new Error("Document needs more than six map chunks. Split it into smaller documents to avoid silently omitting content.");
+    error.status = 413;
+    throw error;
+  }
+  const perChunkBudget = Math.max(Math.floor(budget / chunks.length), 1);
 
   // Map: summarize each chunk independently.
   const mapSummaries = [];
@@ -89,6 +106,8 @@ export async function summarizeDocument({
     finalSummary = reduced;
   }
 
+  const enforced = enforceSummaryBudget(finalSummary, budget, model);
+  finalSummary = enforced.text;
   const summaryTokens = countTokens(finalSummary, model).count;
   const meaningPreserved = await meaningPreservedScore(text, finalSummary);
 
@@ -98,6 +117,7 @@ export async function summarizeDocument({
     compressionRatio:
       originalTokens > 0 ? Math.round((1 - summaryTokens / originalTokens) * 1000) / 10 : 0,
     summary: finalSummary,
+    budgetTrimmed: enforced.budgetTrimmed,
     mapChunkCount: chunks.length,
     meaningPreserved,
     provider: usedProvider,
@@ -135,7 +155,7 @@ export async function compressChatHistory({
   }
 
   const originalTokens = countTokens(asTranscript(messages), model).count;
-  const recent = messages.slice(-keepRecent);
+  const recent = keepRecent === 0 ? [] : messages.slice(-keepRecent);
   const older = messages.slice(0, Math.max(messages.length - keepRecent, 0));
 
   if (older.length === 0) {
@@ -151,11 +171,13 @@ export async function compressChatHistory({
     };
   }
 
-  const { text: summary, provider: p, model: m } = await callLLM(
+  const { text: providerSummary, provider: p, model: m } = await callLLM(
     chatSummaryPrompt(asTranscript(older), targetSummaryTokens),
     { provider, apiKey }
   );
 
+  const enforced = enforceSummaryBudget(providerSummary, targetSummaryTokens, model);
+  const summary = enforced.text;
   const compressedMessages = [
     { role: "system", content: `[Summary of earlier conversation]: ${summary}` },
     ...recent,
@@ -170,6 +192,7 @@ export async function compressChatHistory({
       originalTokens > 0 ? Math.round((1 - compressedTokens / originalTokens) * 1000) / 10 : 0,
     summary,
     turnsSummarized: older.length,
+    budgetTrimmed: enforced.budgetTrimmed,
     provider: p,
     model: m,
   };
