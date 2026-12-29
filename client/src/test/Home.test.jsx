@@ -38,6 +38,18 @@ describe("Home", () => {
     });
   });
 
+  it("exposes a stable heading and lets users stop and restart decorative motion", async () => {
+    const user = userEvent.setup();
+    const { container } = render(<Home onNavigate={vi.fn()} />);
+    expect(screen.getByRole("heading", { name: "Make every token count." })).toBeInTheDocument();
+    expect(container.querySelectorAll(".home-heading-word")).toHaveLength(5);
+    await user.click(screen.getByRole("button", { name: "Pause homepage animations" }));
+    expect(container.querySelector(".home-page")).toHaveClass("home-motion-paused");
+    expect(screen.getByRole("button", { name: "Play homepage animations" })).toHaveAttribute("aria-pressed", "true");
+    await user.click(screen.getByRole("button", { name: "Play homepage animations" }));
+    expect(container.querySelector(".home-page")).not.toHaveClass("home-motion-paused");
+  });
+
   it("renders no 'Phase' wording", () => {
     render(<Home onNavigate={vi.fn()} />);
     expect(screen.queryByText(/phase/i)).not.toBeInTheDocument();
