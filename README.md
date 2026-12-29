@@ -59,11 +59,18 @@ The existing deployments are undergoing Phase 0 verification; frontend availabil
 | 7 | Documentation, release and portfolio polish | Planned |
 
 ### Phase 0 — Recovery and stability
-- [ ] Audit the existing Vercel and Render deployment configuration; retain the existing projects and free-tier plans.
+- [x] Audit the existing Vercel and Render deployment configuration; retain the existing projects and free-tier plans.
 - [ ] Diagnose API connectivity, cold starts, CORS, and provider health; use honest status messages.
-- [ ] Restore CI, verify dependency/runtime compatibility, run existing unit tests and production build.
+- [x] Restore CI, verify dependency/runtime compatibility, run existing unit tests and production build.
 - [ ] Verify live health, token counting, and a complete pipeline smoke test; explicitly distinguish optional LLM stages.
-- [ ] Record baseline results and unresolved limitations.
+- [x] Record baseline results and unresolved limitations.
+
+**Phase 0 baseline (29 December 2026):**
+- [CI run](https://github.com/Zephyrex21/context-engineering-toolkit/actions/runs/52557188326) passed: 45 frontend + 48 backend tests, frontend production build. Repaired both npm lockfiles without changing direct dependencies and aligned CI with Node 24.
+- Existing Vercel production deployment reached READY; Render deployed the CI repair commit and reported live. Health API returned OK, MongoDB connected, transformer embeddings loaded, and CORS allowed the existing frontend origin.
+- Synthetic smoke test: token endpoint returned 7 tokens; an optimization pipeline reduced 25 to 20 tokens while retaining the requested fact. This is a single smoke test, not a benchmark.
+- **Open:** LLM evaluation was skipped because Gemini returned a free-tier access error (403), and the existing Groq account returned model-not-found (404) for `llama-3.1-8b-instant`. Validate an accessible free model before changing provider defaults; no billing changes.
+- **Open:** Render logs identified an Express proxy/rate-limiter warning; verify trusted proxy configuration before changing it. Improve cold-start recovery and re-test the full browser workflow before closing Phase 0.
 
 ### Phase 1 — Rebranding and UI/UX
 - [ ] Finalize the product identity, logo, favicon, banner and design system.
@@ -151,7 +158,7 @@ real raw-vs-engineered answer comparison — not an assumed claim.
 - **93 documented automated tests** (45 frontend DOM-interaction tests, 48 backend unit tests) — real
   simulated clicks and state assertions on the frontend, real regression coverage on the backend
   (including a test that reproduces a historical bug on demand to prove the fix holds) — CI is configured to run
-  both suites on pushes to main and pull requests targeting main; the current baseline is being reverified
+  both suites on pushes to main and pull requests targeting main; the latest verified baseline passed all 93 tests
 - **Genuinely free to run** — local embeddings, extractive compression, and 5 of 7 tools need zero
   API keys; the rest run on free tiers with no credit card required anywhere in the stack
 
