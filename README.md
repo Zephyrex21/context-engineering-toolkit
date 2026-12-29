@@ -35,7 +35,94 @@
 ![Dashboard](docs/screenshots/dashboard.png)
 *Dashboard — real aggregate stats pulled from actual pipeline runs, not placeholder numbers.*
 
-**Live demo:** _add your deployed link here once you've followed the deploy steps below_
+**Live frontend:** [Vercel](https://context-engineering-toolkit-xi.vercel.app/) · **Backend:** [Render](https://context-toolkit-server.onrender.com/api/health)
+
+The existing deployments are undergoing Phase 0 verification; frontend availability does not imply the backend is healthy.
+
+---
+
+## Revival roadmap — toward v2
+
+> **Development status (29 December 2026): Phase 0 started.** We are reviving the existing toolkit into **Context Intelligence Studio** (working brand), an AI developer workspace for context optimization, evidence preservation and reproducible evaluation. The 9.5/10 quality goal is aspirational, not a measured rating or a claim of completion.
+
+### Phase tracker
+
+| Phase | Scope | Status |
+|---|---|---|
+| 0 | Recovery, CI and deployment baseline | In progress |
+| 1 | Rebranding and premium responsive UI/workspace | Planned |
+| 2 | Context engine and strict token budgets | Planned |
+| 3 | Live execution, optimization policies and observability | Planned |
+| 4 | Reproducible evaluation and benchmarks | Planned |
+| 5 | Developer API, SDK, CLI and MCP integration | Planned |
+| 6 | Security, privacy, performance and production hardening | Planned |
+| 7 | Documentation, release and portfolio polish | Planned |
+
+### Phase 0 — Recovery and stability
+- [ ] Audit the existing Vercel and Render deployment configuration; retain the existing projects and free-tier plans.
+- [ ] Diagnose API connectivity, cold starts, CORS, and provider health; use honest status messages.
+- [ ] Restore CI, verify dependency/runtime compatibility, run existing unit tests and production build.
+- [ ] Verify live health, token counting, and a complete pipeline smoke test; explicitly distinguish optional LLM stages.
+- [ ] Record baseline results and unresolved limitations.
+
+### Phase 1 — Rebranding and UI/UX
+- [ ] Finalize the product identity, logo, favicon, banner and design system.
+- [ ] Separate the public landing page from the developer workspace.
+- [ ] Build an animated context-flow hero, smooth accessible theme transitions, responsive navigation and polished tool/result layouts.
+- [ ] Improve loading, error, empty states and keyboard navigation; add URL-based routing.
+- [ ] Update screenshots and ensure consistency across light and dark themes.
+
+### Phase 2 — Context engine
+- [ ] Introduce structure-aware chunking, hybrid lexical/semantic retrieval and relevance-aware compression.
+- [ ] Enforce final token budgets; explicitly handle oversize or pinned content.
+- [ ] Preserve facts, numbers, entities, system instructions and source provenance.
+- [ ] Support text, Markdown, source code, JSON and multiple sources; report truncation and exclusions.
+- [ ] Add regression coverage for each algorithm and boundary case.
+
+### Phase 3 — Real-time execution and optimization
+- [ ] Replace timer-based progress with actual backend execution events (SSE).
+- [ ] Add cancellation, partial results, stage timing, token accounting, and fast/balanced/high-fidelity policies.
+- [ ] Introduce provider adapters with controlled fallback and bounded retries, caching and concurrency.
+- [ ] Explain optimization decisions, retained/removed context and measured costs.
+
+### Phase 4 — Evaluation and evidence
+- [ ] Build at least 150 reproducible benchmark cases covering QA, long context, conversation, code, factual/numerical preservation, multi-source reasoning and adversarial inputs.
+- [ ] Compare raw context and optimization strategies on the same model and settings; separate semantic similarity proxies from source-grounded fact checks.
+- [ ] Record actual provider usage where supported, end-to-end latency and optimization overhead.
+- [ ] Publish datasets, scripts, methodology, baseline/results and failure analysis.
+
+| Proposed acceptance goal | Target |
+|---|---:|
+| Final budget compliance (supported inputs) | 100% |
+| End-to-end answer correctness | >= 90% |
+| Critical fact retention | >= 95% |
+| Median token reduction on compressible workloads | >= 40% |
+| Accuracy degradation vs raw baseline | <= 3 percentage points |
+| Core service test coverage | >= 85% |
+
+These are targets; none should be advertised as achieved until measured on a documented benchmark.
+
+### Phase 5 — Developer ecosystem
+- [ ] Versioned REST API and OpenAPI reference.
+- [ ] JavaScript/TypeScript SDK and CLI.
+- [ ] MCP server for token counting, context selection, compression, optimization and evaluation, with bounded input sizes and tests.
+- [ ] Document integration examples for agentic AI and RAG applications.
+
+### Phase 6 — Security and production readiness
+- [ ] Add request schemas, quota controls, concurrency limits, redacted logging, prompt-injection resilience and graceful shutdown.
+- [ ] Make run history private by default; define retention/deletion policy and keep BYOK credentials ephemeral.
+- [ ] Add dependency/security checks, performance profiling, lazy-loading, and deployment regression checks.
+- [ ] Measure Lighthouse accessibility/performance and real API latency rather than claiming unverified scores.
+
+### Phase 7 — Release
+- [ ] Update README, screenshots, architecture diagrams and developer guides.
+- [ ] Publish benchmark evidence, changelog, stable version and reproducible demo.
+- [ ] Verify both production deployments, CI, and regression tests against the release commit.
+- [ ] Reassess the project against its documented quality goals; publish only verified claims.
+
+### Working principles
+
+Preserve existing useful functionality; prefer focused phase commits and verifiable acceptance criteria over cosmetic score inflation. Keep the original hosting links and free-tier-first architecture; do not introduce paid services without approval. Update the tracker after each phase with test and deployment evidence.
 
 ---
 
@@ -61,10 +148,10 @@ real raw-vs-engineered answer comparison — not an assumed claim.
   rate limit entirely, kept in memory only, never persisted
 - **Light/dark theme**, Apple-inspired design system, fully responsive (sidebar collapses to a
   mobile top bar)
-- **93 automated tests** (45 frontend DOM-interaction tests, 48 backend unit tests) — real
+- **93 documented automated tests** (45 frontend DOM-interaction tests, 48 backend unit tests) — real
   simulated clicks and state assertions on the frontend, real regression coverage on the backend
-  (including a test that reproduces a historical bug on demand to prove the fix holds) — CI runs
-  both suites on every push
+  (including a test that reproduces a historical bug on demand to prove the fix holds) — CI is configured to run
+  both suites on pushes to main and pull requests targeting main; the current baseline is being reverified
 - **Genuinely free to run** — local embeddings, extractive compression, and 5 of 7 tools need zero
   API keys; the rest run on free tiers with no credit card required anywhere in the stack
 
