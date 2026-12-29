@@ -10,6 +10,7 @@ export const NAV_GROUPS = [
   {
     label: "Overview",
     items: [
+      { id: "benchmarks", label: "Benchmarks", icon: "dashboard", requiresLLM: false, description: "Inspect reproducible retrieval and answer-quality experiments." },
       { id: "studio", label: "Studio", icon: "pipeline", requiresLLM: "partial", description: "Assemble, optimize and verify multi-source context with a live execution trace." },
       {
         id: "pipeline",

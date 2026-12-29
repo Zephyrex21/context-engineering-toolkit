@@ -1,0 +1,128 @@
+{
+  "summary": {
+    "dataset": "SQuAD 2.0 development set",
+    "datasetSHA256": "80a5225e94905956a6446d296ca1093975c4d3b3260f1d6c8f68bc2ab77182d8",
+    "seed": "context-studio-squad-v1",
+    "cases": 100,
+    "answerable": 80,
+    "unanswerable": 20,
+    "budgets": [
+      96,
+      192
+    ],
+    "methods": {
+      "prefix": {
+        "96": {
+          "goldSpanRecall": 0.125,
+          "budgetCompliance": 1,
+          "medianTokenReduction": 0.926040061633282,
+          "medianLatencyMs": null
+        },
+        "192": {
+          "goldSpanRecall": 0.2125,
+          "budgetCompliance": 1,
+          "medianTokenReduction": 0.8520801232665639,
+          "medianLatencyMs": null
+        }
+      },
+      "bm25": {
+        "96": {
+          "goldSpanRecall": 0.85,
+          "budgetCompliance": 1,
+          "medianTokenReduction": 0.9272606605157147,
+          "medianLatencyMs": null
+        },
+        "192": {
+          "goldSpanRecall": 0.9,
+          "budgetCompliance": 1,
+          "medianTokenReduction": 0.8533506938682622,
+          "medianLatencyMs": null
+        }
+      },
+      "studio": {
+        "96": {
+          "goldSpanRecall": 0.825,
+          "budgetCompliance": 1,
+          "medianTokenReduction": 0.9269993149229826,
+          "medianLatencyMs": 89
+        },
+        "192": {
+          "goldSpanRecall": 0.9,
+          "budgetCompliance": 1,
+          "medianTokenReduction": 0.8537427777522348,
+          "medianLatencyMs": 123
+        }
+      }
+    }
+  },
+  "live": {
+    "attempted": 4,
+    "completed": 4,
+    "rawEM": 0.25,
+    "studioEM": 0.25,
+    "rawF1": 0.46703296703296704,
+    "studioF1": 0.5992063492063492,
+    "rows": [
+      {
+        "id": "572691545951b619008f76e2",
+        "model": "openai/gpt-oss-20b",
+        "raw": {
+          "em": 0,
+          "f1": 0.15384615384615385
+        },
+        "studio": {
+          "em": 0,
+          "f1": 0.4444444444444444
+        },
+        "tokensSavedPercent": 95.3,
+        "rawLatencyMs": 693,
+        "studioLatencyMs": 348
+      },
+      {
+        "id": "570961aa200fba1400367f18",
+        "model": "openai/gpt-oss-20b",
+        "raw": {
+          "em": 0,
+          "f1": 0.42857142857142855
+        },
+        "studio": {
+          "em": 1,
+          "f1": 1
+        },
+        "tokensSavedPercent": 91.1,
+        "rawLatencyMs": 599,
+        "studioLatencyMs": 466
+      },
+      {
+        "id": "570d44abb3d812140066d601",
+        "model": "openai/gpt-oss-20b",
+        "raw": {
+          "em": 1,
+          "f1": 1
+        },
+        "studio": {
+          "em": 0,
+          "f1": 0.6666666666666666
+        },
+        "tokensSavedPercent": 90.9,
+        "rawLatencyMs": 279,
+        "studioLatencyMs": 223
+      },
+      {
+        "id": "572847ff3acd2414000df86b",
+        "model": "openai/gpt-oss-20b",
+        "raw": {
+          "em": 0,
+          "f1": 0.2857142857142857
+        },
+        "studio": {
+          "em": 0,
+          "f1": 0.2857142857142857
+        },
+        "tokensSavedPercent": 90.7,
+        "rawLatencyMs": 541,
+        "studioLatencyMs": 458
+      }
+    ]
+  }
+}

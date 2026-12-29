@@ -4,7 +4,7 @@ import { Logo } from "./Logo.jsx";
 
 const HIGHLIGHTS = [
   { label: "Infrastructure cost", value: "Free-first" },
-  { label: "Workspace", value: "8 tools" },
+  { label: "Workspace", value: "9 tools" },
   { label: "Core engine", value: "Keyless" },
 ];
 

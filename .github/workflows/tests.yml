@@ -26,6 +26,11 @@ jobs:
       - name: Controlled evidence benchmark
         working-directory: server
         run: npm run benchmark
+      - name: Real-data regression benchmark
+        working-directory: server
+        run: |
+          curl -fsSL --retry 2 https://rajpurkar.github.io/SQuAD-explorer/dataset/dev-v2.0.json -o /tmp/squad-dev.json
+          npm run benchmark:real -- --dataset /tmp/squad-dev.json --check
 
   client-tests:
     name: Client tests + build

@@ -16,9 +16,11 @@ import { Summarizer } from "./components/Summarizer.jsx";
 import { Evaluator } from "./components/Evaluator.jsx";
 import { ALL_TABS } from "./tabsConfig.js";
 
+const Benchmarks = lazy(() => import("./components/Benchmarks.jsx"));
 const Studio = lazy(() => import("./components/Studio.jsx"));
 const PANELS = {
   studio: Studio,
+  benchmarks: Benchmarks,
   pipeline: PipelineVisualizer,
   dashboard: Dashboard,
   tokens: TokenCounter,

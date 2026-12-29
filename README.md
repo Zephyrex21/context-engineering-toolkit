@@ -30,6 +30,10 @@ A free-tier-first context engineering workbench for developers building LLM appl
 
 These reproducible, templated cases use **fast lexical mode**, not an LLM. They test evidence-string retention, not real-world answer accuracy, security against prompt injection or production speed. See [cases](server/benchmarks/cases.js), [raw results](server/benchmarks/results.json) and run `npm run benchmark` in `server/`.
 
+## Real-data evaluation (Phase 8)
+
+A reproducible SQuAD 2.0 development-set study compares prefix, BM25 and Studio against annotated answer spans on 100 questions at two budgets. Studio retains 82.5% / 90.0% of gold spans at 96 / 192 tokens, with 100% budget compliance. BM25 scores 85% / 90%; Studio does not outperform this baseline. [Methodology and results](docs/EVALUATION.md) · [Live benchmark dashboard](https://context-engineering-toolkit-xi.vercel.app/#benchmarks).
+
 ## Architecture
 
 ```mermaid

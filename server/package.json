@@ -10,7 +10,8 @@
     "test:watch": "vitest",
     "benchmark": "node benchmarks/run.js",
     "cli": "node bin/cli.js",
-    "mcp": "node bin/mcp.js"
+    "mcp": "node bin/mcp.js",
+    "benchmark:real": "node benchmarks/run-real.js"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3",
