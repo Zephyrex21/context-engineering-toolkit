@@ -22,7 +22,7 @@ dashboardRouter.get("/stats", async (req, res) => {
 });
 
 dashboardRouter.get("/runs", async (req, res) => {
-  const limit = Math.min(Number(req.query.limit) || 20, 100);
+  const limit = Math.max(1, Math.min(Math.floor(Number(req.query.limit) || 20), 100));
   if (!isMongoReady()) {
     return res.json({ available: false, runs: [] });
   }

@@ -5,6 +5,7 @@ export default defineConfig({
     environment: "node",
     setupFiles: ["./src/test/setup.js"],
     globals: true,
-    testTimeout: 8000, // covers the one-time embedding-fallback timeout (3s) plus margin
+    maxWorkers: 2,
+    testTimeout: 20000, // allow cold tokenizer initialization on constrained CI workers
   },
 });

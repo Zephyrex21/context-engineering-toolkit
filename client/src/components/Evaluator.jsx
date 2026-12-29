@@ -109,7 +109,7 @@ export function Evaluator() {
         engineeredContext,
         referenceAnswer: showReference ? referenceAnswer : undefined,
         apiKey,
-        provider: userProvider,
+        provider: apiKey ? userProvider : undefined,
       });
       setResult(r);
       setStatus("idle");

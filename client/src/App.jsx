@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useState, useEffect, lazy, Suspense } from "react";
 import { ThemeProvider } from "./context/ThemeContext.jsx";
 import { ApiKeyProvider } from "./context/ApiKeyContext.jsx";
 import { AmbientBackground } from "./components/AmbientBackground.jsx";
 import { ColdStartBanner } from "./components/ColdStartBanner.jsx";
 import { Sidebar } from "./components/Sidebar.jsx";
 import { MobileNav } from "./components/MobileNav.jsx";
+import { ThemeToggle } from "./components/ThemeToggle.jsx";
 import { Home } from "./components/Home.jsx";
 import { PipelineVisualizer } from "./components/PipelineVisualizer.jsx";
 import { Dashboard } from "./components/Dashboard.jsx";
@@ -15,7 +16,9 @@ import { Summarizer } from "./components/Summarizer.jsx";
 import { Evaluator } from "./components/Evaluator.jsx";
 import { ALL_TABS } from "./tabsConfig.js";
 
+const Studio = lazy(() => import("./components/Studio.jsx"));
 const PANELS = {
+  studio: Studio,
   pipeline: PipelineVisualizer,
   dashboard: Dashboard,
   tokens: TokenCounter,
@@ -26,7 +29,10 @@ const PANELS = {
 };
 
 function AppShell() {
-  const [tab, setTab] = useState("home");
+  const readTab = () => { const value = window.location.hash.slice(1); return ALL_TABS.some(t=>t.id===value) ? value : "home"; };
+  const [tab, setTab] = useState(readTab);
+  useEffect(()=>{const listener=()=>setTab(readTab());window.addEventListener("hashchange",listener);return()=>window.removeEventListener("hashchange",listener);},[]);
+  const navigate = value => {setTab(value);window.location.hash=value;};
   const active = ALL_TABS.find((t) => t.id === tab);
   const ActivePanel = PANELS[tab];
   const isHome = tab === "home";
@@ -34,12 +40,12 @@ function AppShell() {
   return (
     <div className="min-h-screen bg-void text-ink flex">
       <AmbientBackground />
-      <Sidebar activeTab={tab} onSelect={setTab} />
+      {!isHome && <Sidebar activeTab={tab} onSelect={navigate} />}
 
       <div className="flex-1 min-w-0 flex flex-col">
-        <MobileNav activeTab={tab} onSelect={setTab} />
+        {isHome ? <header className="studio-nav"><button onClick={()=>navigate("home")} className="font-semibold text-ink">Context Intelligence Studio</button><div className="flex gap-3 items-center"><ThemeToggle compact/><a href="https://github.com/Zephyrex21/context-engineering-toolkit" className="text-sm text-mute">GitHub</a><button className="studio-primary" onClick={()=>navigate("studio")}>Open Studio</button></div></header> : <MobileNav activeTab={tab} onSelect={navigate} />}
 
-        <div className="max-w-5xl w-full mx-auto px-6 py-10 lg:py-12 flex-1">
+        <div className="max-w-7xl w-full mx-auto px-6 py-10 lg:py-12 flex-1">
           <ColdStartBanner />
 
           {!isHome && (
@@ -60,7 +66,7 @@ function AppShell() {
           )}
 
           <main>
-            {isHome ? <Home onNavigate={setTab} /> : ActivePanel && <ActivePanel />}
+            {isHome ? <Home onNavigate={navigate} /> : ActivePanel && <Suspense fallback={<p className="text-sm text-mute">Loading workspace…</p>}><ActivePanel /></Suspense>}
           </main>
 
           <footer className="mt-14 pt-6 border-t border-line">

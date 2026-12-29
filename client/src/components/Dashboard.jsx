@@ -32,7 +32,7 @@ function EmptyState() {
     <div className="rounded-xl border border-line bg-surface p-8 flex flex-col items-center gap-2 text-center">
       <span className="text-sm text-ink/80">No runs yet.</span>
       <span className="text-[12px] text-mute">
-        Go run the Pipeline tab a few times — every run gets saved here automatically.
+        Go run the Pipeline tab a few times — anonymized legacy pipeline metrics are saved when persistence is enabled.
       </span>
     </div>
   );
@@ -113,7 +113,7 @@ export function Dashboard() {
         <table className="w-full text-[13px]">
           <thead>
             <tr className="border-t border-line text-[11px] text-mute uppercase font-mono">
-              <th className="text-left font-normal px-4 py-2">Query</th>
+              <th className="text-left font-normal px-4 py-2">Run</th>
               <th className="text-right font-normal px-4 py-2">Tokens</th>
               <th className="text-right font-normal px-4 py-2">Reduction</th>
               <th className="text-right font-normal px-4 py-2">Meaning</th>
@@ -123,7 +123,7 @@ export function Dashboard() {
           <tbody>
             {runs.map((r, i) => (
               <tr key={i} className="border-t border-line">
-                <td className="px-4 py-2 text-ink/80 truncate max-w-xs">{r.query || "—"}</td>
+                <td className="px-4 py-2 text-ink/80 truncate max-w-xs">{r.timestamp ? new Date(r.timestamp).toLocaleDateString() : "Anonymous"}</td>
                 <td className="px-4 py-2 text-right font-mono text-ink/70 tabular">
                   {r.finalTokens}/{r.originalTokens}
                 </td>

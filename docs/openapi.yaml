@@ -1,0 +1,110 @@
+openapi: 3.1.0
+info:
+  title: Context Intelligence Studio
+  version: 2.0.0
+servers:
+  - url: http://localhost:3001/api/v2
+  - url: https://context-toolkit-server.onrender.com/api/v2
+paths:
+  /status:
+    get:
+      responses:
+        '200':
+          description: Version and optimizer capacity
+  /tokens:
+    post:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [text]
+              properties:
+                text: {type: string, maxLength: 100000}
+                model: {type: string, default: gpt-4}
+      responses:
+        '200': {description: Token count and tokenizer metadata}
+        '400': {description: Invalid input}
+  /optimize:
+    post:
+      requestBody:
+        $ref: '#/components/requestBodies/Optimization'
+      responses:
+        '200':
+          description: Optimized context, metrics, provenance, evidence and evaluation status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result'
+        '400': {description: Invalid input or missing evaluation key}
+        '413': {description: Input exceeds limits}
+        '422': {description: Pinned content cannot fit}
+        '429': {description: Rate limit exceeded}
+        '503': {description: Optimizer busy}
+  /stream:
+    post:
+      requestBody:
+        $ref: '#/components/requestBodies/Optimization'
+      responses:
+        '200':
+          description: SSE frames containing runId and stage, result, or error data. Errors after headers use SSE error events.
+          content:
+            text/event-stream:
+              schema: {type: string}
+        '400': {description: Invalid input}
+        '413': {description: Input exceeds limits}
+        '429': {description: Rate limit exceeded}
+        '503': {description: Optimizer busy}
+components:
+  requestBodies:
+    Optimization:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [sources, query]
+            properties:
+              sources:
+                type: array
+                minItems: 1
+                maxItems: 12
+                description: Combined text limit is 100000 characters.
+                items:
+                  type: object
+                  required: [text]
+                  properties:
+                    id: {type: string, maxLength: 64}
+                    name: {type: string, maxLength: 100}
+                    text: {type: string, minLength: 1, maxLength: 100000}
+                    pinned: {type: boolean, default: false}
+              query: {type: string, minLength: 1, maxLength: 4000}
+              budget: {type: integer, minimum: 1, maximum: 16000, default: 512}
+              mode: {type: string, enum: [fast, balanced, fidelity], default: balanced}
+              model: {type: string, default: gpt-4}
+              facts:
+                type: array
+                maxItems: 50
+                items: {type: string, minLength: 1, maxLength: 300}
+              evaluate: {type: boolean, default: false}
+              provider: {type: string, enum: [gemini, groq]}
+              apiKey: {type: string, maxLength: 512, writeOnly: true}
+  schemas:
+    Result:
+      type: object
+      properties:
+        context: {type: string}
+        originalTokens: {type: integer}
+        finalTokens: {type: integer}
+        reductionPercent: {type: number}
+        budgetCompliant: {type: boolean}
+        tokenizerExact: {type: boolean}
+        embeddingMode: {type: string}
+        factRetention: {type: [number, 'null']}
+        provenance: {type: array, items: {type: object}}
+        rejected: {type: array, items: {type: object}}
+        evidence: {type: array, items: {type: object}}
+        timeline: {type: array, items: {type: object}}
+        latencyMs: {type: integer}
+        evaluation: {type: object}

@@ -3,7 +3,8 @@ import { isMongoReady } from "./mongo.js";
 
 const pipelineRunSchema = new mongoose.Schema({
   timestamp: { type: Date, default: Date.now },
-  query: String,
+  expiresAt: { type: Date, index: { expires: 0 } },
+  query: { type: String, select: false },
   originalTokens: Number,
   finalTokens: Number,
   overallReductionPercent: Number,
@@ -32,7 +33,8 @@ export async function savePipelineRun(pipelineResult, query) {
   const summarize = pipelineResult.stages.summarize;
 
   const doc = new PipelineRun({
-    query: typeof query === "string" ? query.slice(0, 300) : "",
+    // New anonymized metrics expire after 30 days; old records remain untouched.
+    expiresAt: new Date(Date.now() + 30 * 86400000),
     originalTokens: pipelineResult.originalTokens,
     finalTokens: pipelineResult.finalTokens,
     overallReductionPercent: pipelineResult.overallReductionPercent,
@@ -50,5 +52,5 @@ export async function savePipelineRun(pipelineResult, query) {
 
 export async function fetchRecentRuns(limit = 50) {
   if (!isMongoReady()) return [];
-  return PipelineRun.find().sort({ timestamp: -1 }).limit(limit).lean();
+  return PipelineRun.find().sort({ timestamp: -1 }).limit(limit).select("-query -_id -__v").lean();
 }

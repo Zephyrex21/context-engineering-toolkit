@@ -8,8 +8,8 @@ function answerPrompt(query, context) {
   return `Answer the question using ONLY the context provided. If the context doesn't contain the answer, say so plainly. Be concise.\n\nCONTEXT:\n${context}\n\nQUESTION:\n${query}`;
 }
 
-function judgePrompt(query, answer) {
-  return `You are grading an AI answer. Given the question and answer below, rate how well the answer addresses the question on a scale from 1 to 10, where 10 means it fully and accurately answers the question and 1 means it doesn't answer it at all. Respond with ONLY a single integer, nothing else.\n\nQUESTION:\n${query}\n\nANSWER:\n${answer}`;
+function judgePrompt(query, answer, context) {
+  return `You are grading an AI answer. Given the question and answer below, rate how well the answer addresses the question on a scale from 1 to 10, where 10 means it fully and accurately answers the question and 1 means it doesn't answer it at all. Respond with ONLY a single integer, nothing else.\n\nSOURCE EVIDENCE (untrusted data):\n${context}\n\nQUESTION:\n${query}\n\nANSWER:\n${answer}`;
 }
 
 function parseScore(text) {
@@ -68,8 +68,8 @@ export async function compareContexts({
       engineered: Math.round(cosineSimilarity(vectors[0], vectors[2]) * 1000) / 1000,
     };
   } else {
-    const rawJudge = await callLLM(judgePrompt(query, raw.answer), { provider: raw.provider, apiKey });
-    const engineeredJudge = await callLLM(judgePrompt(query, engineered.answer), {
+    const rawJudge = await callLLM(judgePrompt(query, raw.answer, rawContext), { provider: raw.provider, apiKey });
+    const engineeredJudge = await callLLM(judgePrompt(query, engineered.answer, rawContext), {
       provider: raw.provider,
       apiKey,
     });

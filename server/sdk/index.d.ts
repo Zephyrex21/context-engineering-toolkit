@@ -1,0 +1,5 @@
+export type Source = {id?: string; name?: string; text: string; pinned?: boolean};
+export type OptimizeInput = {sources: Source[]; query: string; budget?: number; mode?: 'fast'|'balanced'|'fidelity'; model?: string; facts?: string[]; evaluate?: boolean; provider?: 'gemini'|'groq'; apiKey?: string};
+export type Provenance = {id:string;sourceId:string;start:number;end:number;text:string;tokens:number;pinned:boolean;score:number};
+export type OptimizeResult = {context:string;originalTokens:number;finalTokens:number;reductionPercent:number;budgetCompliant:boolean;tokenizerExact:boolean;factRetention:number|null;provenance:Provenance[];evaluation:{status:string};timeline:{stage:string;state:string;durationMs:number}[]};
+export class ContextStudioClient {constructor(options?:{baseUrl?:string;fetchImpl?:typeof fetch});optimize(input:OptimizeInput,options?:{signal?:AbortSignal}):Promise<OptimizeResult>;countTokens(text:string,model?:string,options?:{signal?:AbortSignal}):Promise<{count:number;exact:boolean;model:string}>;}

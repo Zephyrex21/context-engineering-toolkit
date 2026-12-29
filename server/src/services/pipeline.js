@@ -88,7 +88,7 @@ export async function runPipeline({
         apiKey,
       });
       const improved =
-        summarizeResult.meaningPreserved !== null &&
+        summarizeResult.summaryTokens <= budget && summarizeResult.meaningPreserved !== null &&
         (finalMeaningPreserved === null || summarizeResult.meaningPreserved > finalMeaningPreserved);
 
       summarizeStage = {

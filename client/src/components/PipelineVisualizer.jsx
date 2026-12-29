@@ -14,8 +14,6 @@ const STAGES = [
   { id: "evaluate", label: "Evaluate", icon: "gauge" },
 ];
 
-const REVEAL_DELAYS_MS = [0, 900, 1800, 2700]; // when each stage index becomes visible
-const FULLY_DONE_DELAY_MS = 3600;
 
 const SAMPLE_DOCUMENT = `Context engineering is the discipline of assembling exactly what a model needs to see before it answers. It goes beyond prompt engineering by treating the entire information architecture as the design surface, spanning retrieval, memory, and compression.
 
@@ -102,9 +100,8 @@ export function PipelineVisualizer() {
 
   useEffect(() => {
     if (!result) return undefined;
-    const timers = REVEAL_DELAYS_MS.map((delay, i) => setTimeout(() => setRevealIndex(i), delay));
-    timers.push(setTimeout(() => setRevealIndex(4), FULLY_DONE_DELAY_MS));
-    return () => timers.forEach(clearTimeout);
+    setRevealIndex(4);
+    return undefined;
   }, [result]);
 
   async function run() {
@@ -114,7 +111,7 @@ export function PipelineVisualizer() {
     setRevealIndex(-1);
     setActiveDetail(null);
     try {
-      const r = await runPipeline({ document, query, budget, apiKey, provider: userProvider });
+      const r = await runPipeline({ document, query, budget, apiKey, provider: apiKey ? userProvider : undefined });
       setResult(r);
       setStatus("idle");
     } catch (err) {

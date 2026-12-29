@@ -14,8 +14,8 @@ compressRouter.post("/", async (req, res) => {
   if (text.length > MAX_CHARS) {
     return res.status(413).json({ error: `Text exceeds ${MAX_CHARS} character limit for this demo.` });
   }
-  if (typeof budget !== "number" || budget <= 0) {
-    return res.status(400).json({ error: "`budget` must be a positive number." });
+  if (!Number.isSafeInteger(budget) || budget <= 0 || budget > 16000) {
+    return res.status(400).json({ error: "`budget` must be an integer from 1 to 16000." });
   }
   if (query !== undefined && typeof query !== "string") {
     return res.status(400).json({ error: "`query`, if provided, must be a string." });

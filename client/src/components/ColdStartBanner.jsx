@@ -9,24 +9,22 @@ export function ColdStartBanner() {
 
   useEffect(() => {
     let cancelled = false;
+    const controller = new AbortController();
+    let retryTimer;
     const slowTimer = setTimeout(() => {
       if (!cancelled) setState("slow");
     }, SLOW_THRESHOLD_MS);
 
-    fetch(`${API_URL}/api/health`)
-      .then((res) => {
-        if (cancelled) return;
-        clearTimeout(slowTimer);
-        setState(res.ok ? "ready" : "unreachable");
-      })
-      .catch(() => {
-        if (cancelled) return;
-        clearTimeout(slowTimer);
-        setState("unreachable");
-      });
+    async function check(attempt=0) {
+      try { const res=await fetch(`${API_URL}/api/health`,{signal:controller.signal}); if(!res.ok)throw new Error('Not ready'); if(!cancelled){clearTimeout(slowTimer);setState('ready');} }
+      catch { if(cancelled)return; if(attempt<3&&!IS_LOCAL_API){setState('slow');retryTimer=setTimeout(()=>check(attempt+1),5000*(attempt+1));}else{clearTimeout(slowTimer);setState('unreachable');} }
+    }
+    check();
 
     return () => {
       cancelled = true;
+      controller.abort();
+      clearTimeout(retryTimer);
       clearTimeout(slowTimer);
     };
   }, []);

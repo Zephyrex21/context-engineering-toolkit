@@ -33,8 +33,8 @@ contextRouter.post("/select", async (req, res) => {
       .status(413)
       .json({ error: `Document exceeds ${MAX_DOC_CHARS} character limit for this demo.` });
   }
-  if (typeof budget !== "number" || budget <= 0) {
-    return res.status(400).json({ error: "`budget` must be a positive number." });
+  if (!Number.isSafeInteger(budget) || budget <= 0 || budget > 16000) {
+    return res.status(400).json({ error: "`budget` must be an integer from 1 to 16000." });
   }
   if (Array.isArray(overrides)) {
     for (const o of overrides) {

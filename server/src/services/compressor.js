@@ -97,10 +97,14 @@ export async function compressText({
   }
 
   // 4. Rebuild in original document order for readability.
-  const compressedText = [...selected]
+  let compressedText = [...selected]
     .sort((a, b) => a - b)
     .map((i) => sentences[i])
     .join(" ");
+  while (countTokens(compressedText, model).count > budget && selected.size) {
+    const last = [...selected].at(-1); selected.delete(last); dropReason[last] = "over_budget";
+    compressedText = [...selected].sort((a,b)=>a-b).map(i=>sentences[i]).join(" ");
+  }
   const compressedTokens = countTokens(compressedText, model).count;
 
   // 5. Meaning-preserved proxy: embedding similarity of full original vs

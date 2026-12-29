@@ -10,6 +10,7 @@ export const NAV_GROUPS = [
   {
     label: "Overview",
     items: [
+      { id: "studio", label: "Studio", icon: "pipeline", requiresLLM: "partial", description: "Assemble, optimize and verify multi-source context with a live execution trace." },
       {
         id: "pipeline",
         label: "Pipeline",
@@ -22,7 +23,7 @@ export const NAV_GROUPS = [
         label: "Dashboard",
         icon: "dashboard",
         requiresLLM: false,
-        description: "Real aggregate stats from every pipeline run you've made.",
+        description: "Anonymized aggregate metrics from the shared demo.",
       },
     ],
   },

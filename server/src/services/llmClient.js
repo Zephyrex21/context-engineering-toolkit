@@ -1,5 +1,5 @@
 const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash-lite";
-const GROQ_MODEL = process.env.GROQ_MODEL || "llama-3.1-8b-instant";
+const GROQ_MODEL = process.env.GROQ_MODEL || "openai/gpt-oss-20b";
 const LLM_TIMEOUT_MS = Number(process.env.LLM_TIMEOUT_MS) || 20_000;
 
 function withTimeout(promise, ms, label) {
@@ -47,16 +47,16 @@ async function callGemini(prompt, apiKey) {
   const res = await withTimeout(
     fetch(url, {
       method: "POST",
+      signal: AbortSignal.timeout(LLM_TIMEOUT_MS),
       headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
+      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { maxOutputTokens: 2048 } }),
     }),
     LLM_TIMEOUT_MS,
     "Gemini request"
   );
 
   if (!res.ok) {
-    const bodyText = await res.text().catch(() => "");
-    const err = new Error(`Gemini API error (${res.status}): ${bodyText.slice(0, 300)}`);
+    const err = new Error(`Gemini API error (${res.status})`);
     err.status = res.status;
     throw err;
   }
@@ -71,9 +71,11 @@ async function callGroq(prompt, apiKey) {
   const res = await withTimeout(
     fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
+      signal: AbortSignal.timeout(LLM_TIMEOUT_MS),
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
       body: JSON.stringify({
         model: GROQ_MODEL,
+        max_completion_tokens: 2048,
         messages: [{ role: "user", content: prompt }],
       }),
     }),
@@ -82,8 +84,7 @@ async function callGroq(prompt, apiKey) {
   );
 
   if (!res.ok) {
-    const bodyText = await res.text().catch(() => "");
-    const err = new Error(`Groq API error (${res.status}): ${bodyText.slice(0, 300)}`);
+    const err = new Error(`Groq API error (${res.status})`);
     err.status = res.status;
     throw err;
   }
@@ -97,16 +98,16 @@ async function callGroq(prompt, apiKey) {
 /**
  * Resolves which provider to use: explicit preference if its key is
  * present, otherwise whichever of GEMINI_API_KEY / GROQ_API_KEY is set
- * (Gemini first), otherwise null — callers must handle null explicitly
+ * (Groq first), otherwise null — callers must handle null explicitly
  * rather than crash, same graceful-degradation pattern as Mongo/embeddings.
  */
 export function getAvailableProvider(preferred) {
   const hasGemini = Boolean(process.env.GEMINI_API_KEY);
   const hasGroq = Boolean(process.env.GROQ_API_KEY);
-  if (preferred === "gemini" && hasGemini) return "gemini";
-  if (preferred === "groq" && hasGroq) return "groq";
-  if (hasGemini) return "gemini";
+  if (preferred === "gemini") return hasGemini ? "gemini" : null;
+  if (preferred === "groq") return hasGroq ? "groq" : null;
   if (hasGroq) return "groq";
+  if (hasGemini) return "gemini";
   return null;
 }
 
@@ -136,11 +137,17 @@ export async function callLLM(prompt, { provider, apiKey } = {}) {
     throw err;
   }
 
-  if (resolved === "gemini") {
-    const text = await withRateLimitRetry(() => callGemini(prompt, process.env.GEMINI_API_KEY));
-    return { text, provider: "gemini", model: GEMINI_MODEL };
+  async function invoke(selected) {
+    const key = selected === "gemini" ? process.env.GEMINI_API_KEY : process.env.GROQ_API_KEY;
+    const text = await withRateLimitRetry(() => selected === "gemini" ? callGemini(prompt, key) : callGroq(prompt, key));
+    return { text, provider: selected, model: selected === "gemini" ? GEMINI_MODEL : GROQ_MODEL };
   }
-
-  const text = await withRateLimitRetry(() => callGroq(prompt, process.env.GROQ_API_KEY));
-  return { text, provider: "groq", model: GROQ_MODEL };
+  try { return await invoke(resolved); }
+  catch (err) {
+    const alternate = resolved === "groq" ? "gemini" : "groq";
+    if (!provider && getAvailableProvider(alternate) && [401,403,404,429,500,502,503,504].includes(err.status)) {
+      return invoke(alternate);
+    }
+    throw err;
+  }
 }

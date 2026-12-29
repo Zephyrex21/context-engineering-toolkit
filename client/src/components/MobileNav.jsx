@@ -10,7 +10,7 @@ export function MobileNav({ activeTab, onSelect }) {
       <div className="flex items-center justify-between px-4 pt-4 pb-2">
         <button onClick={() => onSelect("home")} className="flex items-center gap-2">
           <Logo size={22} />
-          <span className="text-[13px] font-semibold text-ink">Context Toolkit</span>
+          <span className="text-[13px] font-semibold text-ink">Context Intelligence Studio</span>
         </button>
         <div className="flex items-center gap-1.5">
           <ThemeToggle compact />

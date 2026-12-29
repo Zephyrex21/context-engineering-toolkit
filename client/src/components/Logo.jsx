@@ -14,7 +14,7 @@ export function Logo({ size = 28, className = "" }) {
       xmlns="http://www.w3.org/2000/svg"
       className={className}
       role="img"
-      aria-label="Context Toolkit"
+      aria-label="Context Intelligence Studio"
     >
       <rect width="32" height="32" rx="8" fill="rgb(var(--color-accent))" />
       <rect x="7" y="9" width="18" height="3.2" rx="1.6" fill="white" fillOpacity="0.95" />
@@ -35,7 +35,7 @@ export function LogoMark({ size = 28, className = "" }) {
       xmlns="http://www.w3.org/2000/svg"
       className={className}
       role="img"
-      aria-label="Context Toolkit"
+      aria-label="Context Intelligence Studio"
     >
       <rect x="3" y="9" width="26" height="4" rx="2" fill="currentColor" fillOpacity="0.95" />
       <rect x="7.5" y="15" width="17" height="4" rx="2" fill="currentColor" fillOpacity="0.75" />

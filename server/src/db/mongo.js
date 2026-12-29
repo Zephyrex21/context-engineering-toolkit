@@ -17,7 +17,7 @@ export async function connectMongo() {
     console.log("[mongo] connected");
   } catch (err) {
     connectionState = "error";
-    console.error("[mongo] connection failed — continuing without persistence:", err.message);
+    console.error("[mongo] connection failed — continuing without persistence:", err.name);
   }
 }
 

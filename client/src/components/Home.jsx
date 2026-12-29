@@ -3,9 +3,9 @@ import { NavIcon } from "./NavIcon.jsx";
 import { Logo } from "./Logo.jsx";
 
 const HIGHLIGHTS = [
-  { label: "Infrastructure cost", value: "$0" },
-  { label: "Tools included", value: "7" },
-  { label: "Runs without any key", value: "5 of 7" },
+  { label: "Infrastructure cost", value: "Free-first" },
+  { label: "Workspace", value: "8 tools" },
+  { label: "Core engine", value: "Keyless" },
 ];
 
 const STEPS = [
@@ -26,34 +26,9 @@ export function Home({ onNavigate }) {
 
   return (
     <div className="flex flex-col gap-16">
-      {/* Hero */}
-      <section className="flex flex-col items-start gap-6 pt-4">
-        <Logo size={52} />
-        <div className="flex flex-col gap-4 max-w-2xl">
-          <h1 className="text-[34px] sm:text-[42px] font-semibold text-ink tracking-tight leading-[1.1]">
-            Send your model exactly what it needs.{" "}
-            <span className="text-mute">Nothing else.</span>
-          </h1>
-          <p className="text-[16px] text-mute leading-relaxed max-w-xl">
-            Most of what people paste into an LLM's context window is noise. This toolkit selects
-            the relevant chunks, compresses what's left, upgrades to a real summary only when it's
-            actually needed, and proves the smaller version answers better — not just cheaper.
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-3 pt-2">
-          <button
-            onClick={() => onNavigate("pipeline")}
-            className="rounded-xl bg-gauge text-white text-[14px] font-medium px-5 py-2.5 shadow-sm hover:brightness-110 active:brightness-95 transition-all"
-          >
-            Run the Pipeline
-          </button>
-          <button
-            onClick={() => onNavigate("dashboard")}
-            className="rounded-xl border border-line text-ink text-[14px] font-medium px-5 py-2.5 hover:bg-line/40 transition-colors"
-          >
-            View Dashboard
-          </button>
-        </div>
+      <section className="studio-hero grid lg:grid-cols-2 gap-8 items-center">
+        <div className="space-y-5"><Logo size={56}/><h1 className="studio-heading">Make every token <span>count.</span></h1><p className="text-lg text-mute leading-relaxed max-w-xl">Engineer context that matters. Rank multi-source evidence, enforce token budgets, and verify what survives — before it reaches your model.</p><div className="flex flex-wrap gap-3"><button className="studio-primary" onClick={()=>onNavigate("studio")}>Launch Studio</button><button className="rounded-xl border border-line px-5 py-3 text-sm font-medium" onClick={()=>onNavigate("pipeline")}>Run the Pipeline</button><button className="text-sm px-3 text-mute" onClick={()=>onNavigate("dashboard")}>View Dashboard</button></div></div>
+        <div className="studio-visual" aria-label="Illustration of context optimization"><div className="visual-column"><small>Source context</small>{[0,1,2,3,4,5,6].map(i=><div key={i} className="visual-line" style={{width:`${65+i%3*13}%`,animationDelay:`${i*.15}s`}}/>)}</div><div className="visual-core"><Logo size={64}/><span>Optimize</span></div><div className="visual-column"><small>Verified context</small>{[0,1,2].map(i=><div key={i} className="visual-line retained" style={{width:`${85-i*9}%`,animationDelay:`${i*.25}s`}}/>)}</div></div>
       </section>
 
       {/* Highlights */}
@@ -126,14 +101,13 @@ export function Home({ onNavigate }) {
       {/* Why $0 */}
       <section className="rounded-2xl border border-line bg-surface p-6 shadow-card dark:shadow-card-dark flex flex-col gap-2 max-w-2xl">
         <h2 className="text-[13px] tracking-[0.18em] text-mute uppercase font-medium">
-          Why this runs on $0 infrastructure
+          Free-tier-first architecture
         </h2>
         <p className="text-[13px] text-mute leading-relaxed">
           Local embeddings mean selection costs nothing no matter how many times you run it.
           Extractive compression is pure computation — zero API calls. The LLM only gets involved
           when the free path genuinely isn't enough. Gemini and Groq's free tiers, MongoDB Atlas's
-          free tier, and free hosting on Render and Vercel cover a real working demo without ever
-          reaching for a credit card.
+          free tier, and free hosting on Render and Vercel can support the demo. Provider availability and quotas vary; no paid plan is required for extractive optimization.
         </p>
       </section>
     </div>

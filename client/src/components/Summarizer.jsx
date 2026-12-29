@@ -56,9 +56,9 @@ export function Summarizer() {
       </div>
 
       {mode === "document" ? (
-        <DocumentSummarizer apiKey={apiKey} provider={userProvider} />
+        <DocumentSummarizer apiKey={apiKey} provider={apiKey ? userProvider : undefined} />
       ) : (
-        <ChatCompressor apiKey={apiKey} provider={userProvider} />
+        <ChatCompressor apiKey={apiKey} provider={apiKey ? userProvider : undefined} />
       )}
     </div>
   );

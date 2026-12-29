@@ -26,6 +26,7 @@ function withTimeout(promise, ms, label) {
 }
 
 async function getExtractor() {
+  if (process.env.EMBEDDING_MODE === "tfidf") { mode = "tfidf"; return null; }
   if (!extractorPromise) {
     extractorPromise = (async () => {
       try {
@@ -73,8 +74,10 @@ export async function embedTexts(texts) {
   const extractor = await getExtractor();
 
   if (extractor) {
-    const output = await extractor(texts, { pooling: "mean", normalize: true });
-    return { vectors: output.tolist(), mode: "transformer" };
+    try {
+      const output = await extractor(texts, { pooling: "mean", normalize: true });
+      return { vectors: output.tolist(), mode: "transformer" };
+    } catch { return { vectors: buildTfidfVectors(texts), mode: "tfidf" }; }
   }
 
   return { vectors: buildTfidfVectors(texts), mode: "tfidf" };

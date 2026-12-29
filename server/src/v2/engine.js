@@ -1,0 +1,94 @@
+import { countTokens, SUPPORTED_MODELS } from '../services/tokenizer.js';
+import { buildTfidfVectors } from '../services/tfidf.js';
+import { cosineSimilarity } from '../services/similarity.js';
+import { embedTexts } from '../services/embeddings.js';
+import { compareContexts } from '../services/evaluator.js';
+
+export class InputError extends Error { constructor(message, status = 400) { super(message); this.status = status; } }
+const modes = ['fast', 'balanced', 'fidelity'];
+const wordSet = text => new Set(text.toLowerCase().match(/[\p{L}\p{N}_]+/gu) || []);
+const normalized = text => text.toLowerCase().replace(/\s+/g, ' ').trim();
+const overlap = (a, b) => [...a].filter(w => b.has(w)).length / Math.max(1, a.size);
+const count = (text, model) => countTokens(text, model).count;
+const abort = signal => { if (signal?.aborted) throw new DOMException('Run cancelled', 'AbortError'); };
+
+export function validateInput(input) {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) throw new InputError('Expected a JSON object.');
+  const { sources, query, budget = 512, mode = 'balanced', model = 'gpt-4', facts = [], evaluate = false, provider, apiKey } = input;
+  if (!Array.isArray(sources) || sources.length < 1 || sources.length > 12) throw new InputError('Provide 1–12 sources.');
+  const ids = new Set(); let size = 0;
+  const clean = sources.map((s, i) => {
+    if (!s || typeof s.text !== 'string' || !s.text.trim() || s.text.length > 100000) throw new InputError(`Source ${i+1} must contain 1–100,000 characters.`);
+    const id = s.id ?? `source-${i+1}`;
+    if (typeof id !== 'string' || !/^[\w.-]{1,64}$/.test(id) || ids.has(id)) throw new InputError('Source IDs must be unique, 1–64 safe characters.');
+    ids.add(id); size += s.text.length;
+    return { id, text: s.text, name: typeof s.name === 'string' ? s.name.slice(0, 100) : id, pinned: s.pinned === true };
+  });
+  if (size > 100000) throw new InputError('Combined source limit is 100,000 characters.', 413);
+  if (typeof query !== 'string' || !query.trim() || query.length > 4000) throw new InputError('Query must contain 1–4,000 characters.');
+  if (!Number.isSafeInteger(budget) || budget < 1 || budget > 16000) throw new InputError('Budget must be an integer from 1 to 16,000.');
+  if (!modes.includes(mode) || !SUPPORTED_MODELS.includes(model)) throw new InputError('Unsupported mode or tokenizer.');
+  if (!Array.isArray(facts) || facts.length > 50 || facts.some(f => typeof f !== 'string' || !f.trim() || f.length > 300)) throw new InputError('Facts must be up to 50 nonempty strings (300 characters each).');
+  if (typeof evaluate !== 'boolean' || (provider !== undefined && !['gemini','groq'].includes(provider)) || (apiKey !== undefined && (typeof apiKey !== 'string' || apiKey.length > 512))) throw new InputError('Invalid evaluation options.');
+  return {sources: clean, query, budget, mode, model, facts, evaluate, provider, apiKey};
+}
+
+// Preserve source offsets and structure; oversize units are divided into bounded pieces.
+export function segmentSource(source, model, maxTokens = 120) {
+  const chunks = [];
+  const parts = source.text.matchAll(/[^\n]+(?:\n|$)/g);
+  for (const part of parts) {
+    const line = part[0].trim(); if (!line) continue;
+    const base = part.index + part[0].indexOf(line);
+    const units = /^\s*(?:[#*\-]|```|\{|\}|\[|\]|\w+\s*[:=])/.test(line) ? [{0:line,index:0}] : [...line.matchAll(/[^.!?]+[.!?]*(?:\s+|$)|\S+/g)];
+    for (const u of units) {
+      const value = u[0].trim(); if (!value) continue;
+      let cursor = 0;
+      while (cursor < value.length) {
+        let end = value.length;
+        if (count(value.slice(cursor), model) > maxTokens) {
+          let lo = cursor + 1, hi = end;
+          while (lo < hi) { const mid = Math.ceil((lo + hi) / 2); if (count(value.slice(cursor, mid), model) <= maxTokens) lo = mid; else hi = mid - 1; }
+          end = lo;
+          if (end < value.length && /[\uD800-\uDBFF]/.test(value[end-1])) end = Math.max(cursor+1,end-1);
+        }
+        const text = value.slice(cursor,end);
+        chunks.push({id:`${source.id}:${chunks.length}`, sourceId:source.id, start:base+u.index+u[0].indexOf(value)+cursor, end:base+u.index+u[0].indexOf(value)+end, text, pinned:source.pinned, tokens:count(text,model)});
+        cursor=end;
+      }
+    }
+  }
+  return chunks;
+}
+
+export async function optimizeContext(input, { onEvent = () => {}, signal } = {}) {
+  const { sources, query, budget, mode, model, facts, evaluate, provider, apiKey } = validateInput(input);
+  const started = performance.now(); const timeline = [];
+  async function stage(name, fn) { abort(signal); onEvent({stage:name,state:'running'}); const t=performance.now(); const value=await fn(); abort(signal); const event={stage:name,state:'done',durationMs:Math.round(performance.now()-t)}; timeline.push(event); onEvent(event); return value; }
+  const raw = sources.map(s=>s.text).join('\n\n');
+  const all = await stage('ingest', async()=>sources.flatMap(s=>segmentSource(s,model,Math.max(16,Math.min(120,budget)))));
+  if(all.length>1000) throw new InputError('Too many segments; reduce the input size.',413);
+  const ranked = await stage('rank', async()=>{
+    const corpus = [...all.map(c=>c.text),query]; const lexical = buildTfidfVectors(corpus); const q = lexical.at(-1); let semantic = null;
+    if(mode!=='fast' && all.length<=300) { try { const r=await embedTexts(corpus); if(r.mode==='transformer') semantic=r.vectors; } catch { /* bounded lexical fallback */ } }
+    const qw=wordSet(query);
+    return {embeddingMode:semantic?'hybrid-transformer':'lexical-tfidf', items:all.map((c,i)=>({...c,score:0.65*cosineSimilarity(lexical[i],q)+0.35*overlap(qw,wordSet(c.text))+(semantic?0.45*cosineSimilarity(semantic[i],semantic.at(-1)):0)+(mode==='fidelity'&&/\d/.test(c.text)?0.015:0)})).sort((a,b)=>b.score-a.score||a.start-b.start)};
+  });
+  const packed = await stage('pack', async()=>{
+    const kept = [], seen = new Set(), rejected=[]; let preview='';
+    // Preserve pinned sources byte-for-byte, in original order, or fail visibly.
+    for(const source of sources.filter(s=>s.pinned)) { const next=[preview,source.text].filter(Boolean).join('\n\n'); if(count(next,model)>budget) throw new InputError(`Pinned source ${source.id} cannot fit the token budget.`,422); preview=next; kept.push({id:source.id+':pinned',sourceId:source.id,start:0,end:source.text.length,text:source.text,pinned:true,score:1,tokens:count(source.text,model)}); }
+    for(const c of ranked.items) { abort(signal); if(c.pinned) continue; const key=normalized(c.text); if(seen.has(key)){rejected.push({id:c.id,reason:'duplicate'});continue;} const next=[preview,c.text].filter(Boolean).join('\n\n'); if(count(next,model)>budget) {rejected.push({id:c.id,reason:'budget'});continue;} preview=next; seen.add(key); kept.push(c); }
+    return {context:preview,kept,rejected};
+  });
+  const verification = await stage('verify', async()=>{
+    const finalTokens=count(packed.context,model); if(finalTokens>budget) throw new Error('Budget invariant failed.');
+    const evidence=facts.map(f=>({fact:f,sourceContains:normalized(raw).includes(normalized(f)),retained:normalized(packed.context).includes(normalized(f))}));
+    const sourceFacts=evidence.filter(e=>e.sourceContains);
+    return {finalTokens,budgetCompliant:true,tokenizerExact:countTokens('',model).exact, evidence, factRetention:sourceFacts.length?sourceFacts.filter(e=>e.retained).length/sourceFacts.length:null};
+  });
+  let evaluation={status:'not_requested'};
+  if(evaluate){evaluation=await stage('evaluate',async()=>{try {if(!packed.context.trim()) return {status:'skipped',reason:'Empty optimized context'};const result=await compareContexts({rawContext:raw,engineeredContext:packed.context,query,model,provider,apiKey});return {status:'completed',...result};}catch(e){return {status:'unavailable',reason:'Provider evaluation failed; extractive result remains available.'};}});}
+  const originalTokens=count(raw,model);
+  return {version:'2.0',mode,model,budget,originalTokens,finalTokens:verification.finalTokens,reductionPercent:originalTokens?Math.round(1000*(1-verification.finalTokens/originalTokens))/10:0,context:packed.context,embeddingMode:ranked.embeddingMode,evidence:verification.evidence,factRetention:verification.factRetention,budgetCompliant:true,tokenizerExact:verification.tokenizerExact,provenance:packed.kept,rejected:packed.rejected,segments:all.length,timeline,latencyMs:Math.round(performance.now()-started),evaluation};
+}

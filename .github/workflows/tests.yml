@@ -23,6 +23,9 @@ jobs:
       - name: Run tests
         working-directory: server
         run: npm test
+      - name: Controlled evidence benchmark
+        working-directory: server
+        run: npm run benchmark
 
   client-tests:
     name: Client tests + build

@@ -14,7 +14,7 @@ export function Sidebar({ activeTab, onSelect }) {
         >
           <Logo size={28} className="shrink-0" />
           <div className="leading-tight">
-            <div className="text-[14px] font-semibold text-ink">Context Toolkit</div>
+            <div className="text-[14px] font-semibold text-ink">Context Intelligence Studio</div>
             <div className="text-[11px] text-mute">Context engineering</div>
           </div>
         </button>
