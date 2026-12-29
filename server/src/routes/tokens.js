@@ -1,3 +1,4 @@
+import { boundedLegacy } from "../middleware/security.js";
 import { Router } from "express";
 import { countTokens, countTokensAllModels, SUPPORTED_MODELS } from "../services/tokenizer.js";
 
@@ -36,7 +37,7 @@ tokensRouter.get("/models", (req, res) => {
 });
 
 // Single model count
-tokensRouter.post("/count", (req, res) => {
+tokensRouter.post("/count", boundedLegacy(async (req, res) => {
   const { text = "", model = "gpt-4", budget } = req.body ?? {};
   if (!validateText(text, res)) return;
 
@@ -46,10 +47,10 @@ tokensRouter.post("/count", (req, res) => {
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
-});
+}));
 
 // All supported models at once — powers the comparison view
-tokensRouter.post("/count-all", (req, res) => {
+tokensRouter.post("/count-all", boundedLegacy(async (req, res) => {
   const { text = "", budget } = req.body ?? {};
   if (!validateText(text, res)) return;
 
@@ -61,4 +62,4 @@ tokensRouter.post("/count-all", (req, res) => {
     ])
   );
   res.json({ results });
-});
+}));

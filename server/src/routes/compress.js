@@ -1,3 +1,4 @@
+import { boundedLegacy } from "../middleware/security.js";
 import { Router } from "express";
 import { compressText } from "../services/compressor.js";
 
@@ -5,7 +6,7 @@ export const compressRouter = Router();
 
 const MAX_CHARS = 200_000;
 
-compressRouter.post("/", async (req, res) => {
+compressRouter.post("/", boundedLegacy(async (req, res) => {
   const { text, budget, query, model, dedupeThreshold } = req.body ?? {};
 
   if (typeof text !== "string" || !text.trim()) {
@@ -31,7 +32,7 @@ compressRouter.post("/", async (req, res) => {
     });
     res.json(result);
   } catch (err) {
-    console.error(err);
+    console.error("[route] request failed");
     res.status(500).json({ error: "Failed to compress text." });
   }
-});
+}));

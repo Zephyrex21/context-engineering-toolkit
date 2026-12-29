@@ -23,16 +23,18 @@ function sleep(ms) {
  * limited by the minute, not banned, so a single retry after a beat is
  * usually enough for interactive (non-batch) use. Anything else throws.
  */
-async function withRateLimitRetry(fn, { retries = 1 } = {}) {
+async function withRateLimitRetry(fn, { retries = 1, signal } = {}) {
   let lastErr;
   for (let attempt = 0; attempt <= retries; attempt++) {
     try {
+      signal?.throwIfAborted();
       return await fn();
     } catch (err) {
       lastErr = err;
       if (err.status === 429 && attempt < retries) {
         const wait = 1500 + Math.random() * 1000;
         await sleep(wait);
+        signal?.throwIfAborted();
         continue;
       }
       throw err;
@@ -41,15 +43,15 @@ async function withRateLimitRetry(fn, { retries = 1 } = {}) {
   throw lastErr;
 }
 
-async function callGemini(prompt, apiKey) {
+async function callGemini(prompt, apiKey, {systemPrompt,signal}={}) {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
 
   const res = await withTimeout(
     fetch(url, {
       method: "POST",
-      signal: AbortSignal.timeout(LLM_TIMEOUT_MS),
+      signal: signal ? AbortSignal.any([signal,AbortSignal.timeout(LLM_TIMEOUT_MS)]) : AbortSignal.timeout(LLM_TIMEOUT_MS),
       headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { maxOutputTokens: 2048 } }),
+      body: JSON.stringify({ ...(systemPrompt?{systemInstruction:{parts:[{text:systemPrompt}]}}:{}), contents: [{ parts: [{ text: prompt }] }], generationConfig: { maxOutputTokens: 2048 } }),
     }),
     LLM_TIMEOUT_MS,
     "Gemini request"
@@ -67,16 +69,16 @@ async function callGemini(prompt, apiKey) {
   return text.trim();
 }
 
-async function callGroq(prompt, apiKey) {
+async function callGroq(prompt, apiKey, {systemPrompt,signal}={}) {
   const res = await withTimeout(
     fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
-      signal: AbortSignal.timeout(LLM_TIMEOUT_MS),
+      signal: signal ? AbortSignal.any([signal,AbortSignal.timeout(LLM_TIMEOUT_MS)]) : AbortSignal.timeout(LLM_TIMEOUT_MS),
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
       body: JSON.stringify({
         model: GROQ_MODEL,
         max_completion_tokens: 2048,
-        messages: [{ role: "user", content: prompt }],
+        messages: [...(systemPrompt?[{role:"system",content:systemPrompt}]:[]),{ role: "user", content: prompt }],
       }),
     }),
     LLM_TIMEOUT_MS,
@@ -111,7 +113,9 @@ export function getAvailableProvider(preferred) {
   return null;
 }
 
-export async function callLLM(prompt, { provider, apiKey } = {}) {
+export async function callLLM(prompt, { provider, apiKey, systemPrompt, signal } = {}) {
+  signal?.throwIfAborted();
+  const options={systemPrompt,signal};
   // Bring-your-own-key: if the caller supplied their own key, use it
   // directly — this never touches process.env and is never logged, so a
   // visitor's key only ever exists for the lifetime of this one request.
@@ -119,8 +123,8 @@ export async function callLLM(prompt, { provider, apiKey } = {}) {
     const resolvedProvider = provider === "groq" ? "groq" : "gemini";
     const text =
       resolvedProvider === "gemini"
-        ? await withRateLimitRetry(() => callGemini(prompt, apiKey))
-        : await withRateLimitRetry(() => callGroq(prompt, apiKey));
+        ? await withRateLimitRetry(() => callGemini(prompt, apiKey, options),{signal})
+        : await withRateLimitRetry(() => callGroq(prompt, apiKey, options),{signal});
     return {
       text,
       provider: resolvedProvider,
@@ -139,7 +143,7 @@ export async function callLLM(prompt, { provider, apiKey } = {}) {
 
   async function invoke(selected) {
     const key = selected === "gemini" ? process.env.GEMINI_API_KEY : process.env.GROQ_API_KEY;
-    const text = await withRateLimitRetry(() => selected === "gemini" ? callGemini(prompt, key) : callGroq(prompt, key));
+    const text = await withRateLimitRetry(() => selected === "gemini" ? callGemini(prompt, key, options) : callGroq(prompt, key, options),{signal});
     return { text, provider: selected, model: selected === "gemini" ? GEMINI_MODEL : GROQ_MODEL };
   }
   try { return await invoke(resolved); }

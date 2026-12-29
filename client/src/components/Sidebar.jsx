@@ -20,9 +20,10 @@ export function Sidebar({ activeTab, onSelect }) {
         </button>
       </div>
 
-      <nav className="flex-1 overflow-y-auto px-3 pb-4 flex flex-col gap-5">
+      <nav aria-label="Workspace navigation" className="flex-1 overflow-y-auto px-3 pb-4 flex flex-col gap-5">
         <button
           onClick={() => onSelect(HOME_ITEM.id)}
+          aria-current={activeTab === HOME_ITEM.id ? "page" : undefined}
           className={`flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[13px] font-medium transition-colors ${
             activeTab === HOME_ITEM.id
               ? "bg-gauge/12 text-gauge"
@@ -45,6 +46,7 @@ export function Sidebar({ activeTab, onSelect }) {
                   <button
                     key={item.id}
                     onClick={() => onSelect(item.id)}
+                    aria-current={isActive ? "page" : undefined}
                     className={`flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[13px] font-medium transition-colors ${
                       isActive
                         ? "bg-gauge/12 text-gauge"

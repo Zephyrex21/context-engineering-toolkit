@@ -27,4 +27,4 @@ export const llmLimiter = rateLimit({
 });
 
 // Aggregate quota protects the shared provider from distributed traffic. BYOK still uses per-IP limits.
-export const sharedLlmLimiter = rateLimit({windowMs: 60_000, limit: Number(process.env.SHARED_LLM_REQUESTS_PER_MIN)||5, keyGenerator:()=>"shared-provider", skip:req=>req.method!=="POST"||Boolean(req.body?.apiKey), standardHeaders:true,legacyHeaders:false,message:{error:"Shared API quota exhausted; retry shortly or use your own key."}});
+export const sharedLlmLimiter = rateLimit({windowMs: 60_000, limit: Number(process.env.SHARED_LLM_REQUESTS_PER_MIN)||5, keyGenerator:()=>"shared-provider", skip:req=>req.method!=="POST"||(typeof req.body?.apiKey==="string"&&req.body.apiKey.trim().length>0), standardHeaders:true,legacyHeaders:false,message:{error:"Shared API quota exhausted; retry shortly or use your own key."}});

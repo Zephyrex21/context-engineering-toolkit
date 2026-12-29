@@ -24,8 +24,9 @@
 - [x] GitHub CI passed the initial V2 release commit (3ad5450); follow-up commits must pass their own checks.
 - [x] Initial V2 release served by both production hosts; keyless optimization and SSE passed.
 - [x] Groq live summarization request succeeded on openai/gpt-oss-20b.
-- [ ] Live raw-versus-optimized LLM evaluation and independent answer grading.
-- [ ] Independent real-world annotated QA benchmark, stronger baselines, blinded answer grading.
-- [ ] Mobile, keyboard, accessibility, Lighthouse and multi-user load/security checks.
+- [x] Live four-pair raw-versus-optimized LLM evaluation pilot, independently scored against gold answers; not statistically conclusive.
+- [x] Real-world annotated retrieval benchmark with stronger BM25 baseline; large blinded answer grading remains open.
+- [x] Automated mobile Lighthouse, accessibility, security regression and bounded local concurrency checks (see Phase 9 audit).
+- [ ] Production field performance, external penetration test, sustained multi-user production capacity and larger blinded answer-quality experiment.
 
 Keep the previous production deployment available for rollback. Set Render root to server and Vercel root to client; do not change paid plans or rotate credentials automatically. Deploy backend first when coordinating a manual release. Check /api/health and /api/v2/status, then keyless optimization and SSE. Roll back on persistent 5xx or contract mismatch.

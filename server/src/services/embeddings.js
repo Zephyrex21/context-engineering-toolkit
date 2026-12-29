@@ -30,13 +30,13 @@ async function getExtractor() {
   if (!extractorPromise) {
     extractorPromise = (async () => {
       try {
-        const { pipeline } = await import("@xenova/transformers");
+        const { pipeline } = await import("@huggingface/transformers");
         // Downloads once, cached locally after that, in an environment with
         // internet access. If it's unreachable or too slow — offline, or a
         // sandboxed network without huggingface.co allowed — this times out
         // and we fall back to TF-IDF below instead of hanging forever.
         const extractor = await withTimeout(
-          pipeline("feature-extraction", "Xenova/all-MiniLM-L6-v2", { quantized: true }),
+          pipeline("feature-extraction", "Xenova/all-MiniLM-L6-v2", { dtype: "q8", device: "cpu" }),
           LOAD_TIMEOUT_MS,
           "transformer model load"
         );

@@ -9,6 +9,8 @@ on:
 jobs:
   server-tests:
     name: Server tests
+    env:
+      ONNXRUNTIME_NODE_INSTALL: skip
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

@@ -34,6 +34,10 @@ These reproducible, templated cases use **fast lexical mode**, not an LLM. They 
 
 A reproducible SQuAD 2.0 development-set study compares prefix, BM25 and Studio against annotated answer spans on 100 questions at two budgets. Studio retains 82.5% / 90.0% of gold spans at 96 / 192 tokens, with 100% budget compliance. BM25 scores 85% / 90%; Studio does not outperform this baseline. [Methodology and results](docs/EVALUATION.md) · [Live benchmark dashboard](https://context-engineering-toolkit-xi.vercel.app/#benchmarks).
 
+## Performance and security (Phase 9)
+
+Route-level code splitting, bounded segmentation, request validation, local concurrency limits, security headers and dependency remediation. [Measured audit, reproducible checks and remaining risks](docs/PERFORMANCE_SECURITY.md) · [Quality workflow](https://github.com/Zephyrex21/context-engineering-toolkit/actions/workflows/quality.yml).
+
 ## Architecture
 
 ```mermaid
@@ -130,7 +134,7 @@ cd server && npm ci && npm test && npm run benchmark
 cd ../client && npm ci && npm test && npm run build
 ```
 
-The GitHub Actions workflow runs server tests, the controlled benchmark and frontend tests/build. Release acceptance additionally requires a live smoke test, provider entitlement check, accessibility review and external load/security testing.
+The GitHub Actions workflows run server tests, controlled and real-data benchmark regressions, frontend tests/build, dependency audits, local concurrency checks and mobile Lighthouse reports. Release acceptance additionally requires a live smoke test, provider entitlement check, accessibility review and external load/security testing.
 
 ## Revival roadmap
 
@@ -144,6 +148,8 @@ The GitHub Actions workflow runs server tests, the controlled benchmark and fron
 | 5 | SDK, CLI and MCP | Implemented: local/source distribution |
 | 6 | Production hardening | Implemented: input/budget bounds, rate limits, privacy and graceful shutdown; full audit pending |
 | 7 | Release and documentation | Implemented: README, API contract, release notes and verification checklist |
+| 8 | Evaluation and scientific credibility | Implemented: SQuAD 2.0, BM25 and prefix baselines, limited provider pilot; larger answer-quality study pending |
+| 9 | Performance and security | Implemented: security fixes, dependency audit, concurrency and Lighthouse checks; external audit and performance targets remain |
 
 See [remaining release gates](docs/REVIVAL.md). Earlier development history: [build log](docs/BUILD_LOG.md), [original writeup](docs/WRITEUP.md). Historical screenshots in `docs/screenshots` depict the previous interface.
 

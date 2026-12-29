@@ -1,0 +1,59 @@
+name: Performance and security
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ONNXRUNTIME_NODE_INSTALL: skip
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            server/package-lock.json
+            client/package-lock.json
+      - name: Dependency security gates
+        run: |
+          npm --prefix server audit --audit-level=high
+          npm --prefix client audit --audit-level=high
+      - name: Install and build
+        run: |
+          npm --prefix server ci
+          npm --prefix client ci
+          npm --prefix client run build
+          npm install --prefix "$RUNNER_TEMP/context-audit" --no-audit --no-fund lighthouse@13.0.0
+      - name: Local concurrency check
+        run: npm --prefix server run benchmark:load
+      - name: Mobile Lighthouse
+        working-directory: client
+        run: |
+          mkdir -p audit-results
+          CLIENT_ORIGIN=http://127.0.0.1:4173 EMBEDDING_MODE=tfidf PORT=3001 node ../server/src/index.js > audit-results/backend.log 2>&1 &
+          BACKEND=$!
+          AUDIT_API_ORIGIN=http://localhost:3001 node scripts/audit-server.mjs > audit-results/frontend.log 2>&1 &
+          FRONTEND=$!
+          trap 'kill "$BACKEND" "$FRONTEND" 2>/dev/null || true' EXIT
+          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://localhost:3001/api/health
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          for route in home studio benchmarks; do
+            url="http://127.0.0.1:4173/"
+            if [ "$route" != home ]; then url="$url#$route"; fi
+            "$RUNNER_TEMP/context-audit/node_modules/.bin/lighthouse" "$url" --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path="audit-results/$route.json" --quiet
+          done
+          node scripts/lighthouse-check.mjs audit-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse-reports
+          path: client/audit-results/
+          if-no-files-found: ignore

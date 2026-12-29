@@ -33,7 +33,7 @@ export function ColdStartBanner() {
 
   if (state === "slow") {
     return (
-      <div className="mb-6 rounded-xl border border-gauge/40 bg-gauge/10 px-4 py-2.5 text-[13px] text-gauge flex items-center gap-2">
+      <div role="status" className="fixed z-30 bottom-4 right-4 left-4 sm:left-auto sm:max-w-md shadow-lg bg-surface rounded-xl border border-gauge/40  px-4 py-2.5 text-[13px] text-gauge flex items-center gap-2">
         <span className="h-1.5 w-1.5 rounded-full bg-gauge animate-pulse shrink-0" />
         {IS_LOCAL_API
           ? "The backend is taking a while to respond — normal on first request while it loads the local embedding model."
@@ -43,7 +43,7 @@ export function ColdStartBanner() {
   }
 
   return (
-    <div className="mb-6 rounded-xl border border-danger/40 bg-danger/10 px-4 py-2.5 text-[13px] text-danger flex items-center justify-between gap-3">
+    <div role="status" className="fixed z-30 bottom-4 right-4 left-4 sm:left-auto sm:max-w-md shadow-lg bg-surface rounded-xl border border-danger/40  px-4 py-2.5 text-[13px] text-danger flex items-center justify-between gap-3">
       <span>{unreachableServerMessage()}</span>
       <button
         type="button"

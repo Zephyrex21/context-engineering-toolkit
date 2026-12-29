@@ -34,7 +34,7 @@ export function validateInput(input) {
 }
 
 // Preserve source offsets and structure; oversize units are divided into bounded pieces.
-export function segmentSource(source, model, maxTokens = 120) {
+export function segmentSource(source, model, maxTokens = 120, maxSegments = 1000) {
   const chunks = [];
   const parts = source.text.matchAll(/[^\n]+(?:\n|$)/g);
   for (const part of parts) {
@@ -45,13 +45,27 @@ export function segmentSource(source, model, maxTokens = 120) {
       const value = u[0].trim(); if (!value) continue;
       let cursor = 0;
       while (cursor < value.length) {
-        let end = value.length;
-        if (count(value.slice(cursor), model) > maxTokens) {
-          let lo = cursor + 1, hi = end;
-          while (lo < hi) { const mid = Math.ceil((lo + hi) / 2); if (count(value.slice(cursor, mid), model) <= maxTokens) lo = mid; else hi = mid - 1; }
-          end = lo;
-          if (end < value.length && /[\uD800-\uDBFF]/.test(value[end-1])) end = Math.max(cursor+1,end-1);
+        // Grow a small candidate window rather than retokenizing the entire
+        // remainder for every segment (quadratic on long unbroken text).
+        let width = Math.max(8, maxTokens * 4);
+        let end = Math.min(value.length, cursor + width);
+        const fits = at => count(value.slice(cursor, at), model) <= maxTokens;
+        while (end < value.length && fits(end)) {
+          width *= 2;
+          end = Math.min(value.length, cursor + width);
         }
+        if (!fits(end)) {
+          let lo = cursor + 1, hi = end;
+          while (lo < hi) {
+            const mid = Math.ceil((lo + hi) / 2);
+            if (fits(mid)) lo = mid; else hi = mid - 1;
+          }
+          end = lo;
+        }
+        if (end < value.length && /[\uD800-\uDBFF]/.test(value[end-1])) end = end - 1;
+        // A single Unicode code point can exceed a tiny requested chunk size.
+        if (end <= cursor) end = cursor + (value.codePointAt(cursor) > 0xffff ? 2 : 1);
+        if (chunks.length >= maxSegments) throw new InputError('Too many segments; reduce the input size.',413);
         const text = value.slice(cursor,end);
         chunks.push({id:`${source.id}:${chunks.length}`, sourceId:source.id, start:base+u.index+u[0].indexOf(value)+cursor, end:base+u.index+u[0].indexOf(value)+end, text, pinned:source.pinned, tokens:count(text,model)});
         cursor=end;
@@ -64,9 +78,9 @@ export function segmentSource(source, model, maxTokens = 120) {
 export async function optimizeContext(input, { onEvent = () => {}, signal } = {}) {
   const { sources, query, budget, mode, model, facts, evaluate, provider, apiKey } = validateInput(input);
   const started = performance.now(); const timeline = [];
-  async function stage(name, fn) { abort(signal); onEvent({stage:name,state:'running'}); const t=performance.now(); const value=await fn(); abort(signal); const event={stage:name,state:'done',durationMs:Math.round(performance.now()-t)}; timeline.push(event); onEvent(event); return value; }
+  async function stage(name, fn) { abort(signal); onEvent({stage:name,state:'running'}); const t=performance.now(); await new Promise(resolve=>setImmediate(resolve)); abort(signal); const value=await fn(); abort(signal); const event={stage:name,state:'done',durationMs:Math.round(performance.now()-t)}; timeline.push(event); onEvent(event); return value; }
   const raw = sources.map(s=>s.text).join('\n\n');
-  const all = await stage('ingest', async()=>sources.flatMap(s=>segmentSource(s,model,Math.max(16,Math.min(120,budget)))));
+  const all = await stage('ingest', async()=>{const chunks=[];for(const source of sources){abort(signal);chunks.push(...segmentSource(source,model,Math.max(16,Math.min(120,budget)),1000-chunks.length));}return chunks;});
   if(all.length>1000) throw new InputError('Too many segments; reduce the input size.',413);
   const ranked = await stage('rank', async()=>{
     const corpus = [...all.map(c=>c.text),query]; const lexical = buildTfidfVectors(corpus); const q = lexical.at(-1); let semantic = null;
@@ -88,7 +102,7 @@ export async function optimizeContext(input, { onEvent = () => {}, signal } = {}
     return {finalTokens,budgetCompliant:true,tokenizerExact:countTokens('',model).exact, evidence, factRetention:sourceFacts.length?sourceFacts.filter(e=>e.retained).length/sourceFacts.length:null};
   });
   let evaluation={status:'not_requested'};
-  if(evaluate){evaluation=await stage('evaluate',async()=>{try {if(!packed.context.trim()) return {status:'skipped',reason:'Empty optimized context'};const result=await compareContexts({rawContext:raw,engineeredContext:packed.context,query,model,provider,apiKey});return {status:'completed',...result};}catch(e){return {status:'unavailable',reason:'Provider evaluation failed; extractive result remains available.'};}});}
+  if(evaluate){evaluation=await stage('evaluate',async()=>{try {if(!packed.context.trim()) return {status:'skipped',reason:'Empty optimized context'};const result=await compareContexts({rawContext:raw,engineeredContext:packed.context,query,model,provider,apiKey,signal});return {status:'completed',...result};}catch(e){abort(signal);return {status:'unavailable',reason:'Provider evaluation failed; extractive result remains available.'};}});}
   const originalTokens=count(raw,model);
   return {version:'2.0',mode,model,budget,originalTokens,finalTokens:verification.finalTokens,reductionPercent:originalTokens?Math.round(1000*(1-verification.finalTokens/originalTokens))/10:0,context:packed.context,embeddingMode:ranked.embeddingMode,evidence:verification.evidence,factRetention:verification.factRetention,budgetCompliant:true,tokenizerExact:verification.tokenizerExact,provenance:packed.kept,rejected:packed.rejected,segments:all.length,timeline,latencyMs:Math.round(performance.now()-started),evaluation};
 }

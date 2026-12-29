@@ -24,6 +24,7 @@ export function MobileNav({ activeTab, onSelect }) {
             <button
               key={item.id}
               onClick={() => onSelect(item.id)}
+              aria-current={isActive ? "page" : undefined}
               className={`flex items-center gap-1.5 shrink-0 px-3 py-1.5 rounded-full text-[12px] font-medium transition-colors ${
                 isActive ? "bg-gauge/12 text-gauge" : "text-mute hover:text-ink"
               }`}

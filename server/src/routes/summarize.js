@@ -1,3 +1,4 @@
+import { boundedLegacy } from "../middleware/security.js";
 import { Router } from "express";
 import { summarizeDocument, compressChatHistory } from "../services/summarizer.js";
 import { getAvailableProvider } from "../services/llmClient.js";
@@ -17,7 +18,7 @@ function llmErrorResponse(res, err) {
       .status(429)
       .json({ error: "Rate limited by the LLM provider's free tier. Wait a moment and try again." });
   }
-  console.error(err);
+  console.error("[route] request failed");
   return res.status(502).json({ error: "The LLM provider request failed. Try again shortly." });
 }
 
@@ -26,7 +27,7 @@ summarizeRouter.get("/status", (req, res) => {
   res.json({ available: provider !== null, provider });
 });
 
-summarizeRouter.post("/document", async (req, res) => {
+summarizeRouter.post("/document", boundedLegacy(async (req, res) => {
   const { text, budget, chunkTokens, model, provider, apiKey } = req.body ?? {};
 
   if (typeof text !== "string" || !text.trim()) {
@@ -53,9 +54,9 @@ summarizeRouter.post("/document", async (req, res) => {
   } catch (err) {
     llmErrorResponse(res, err);
   }
-});
+}));
 
-summarizeRouter.post("/chat", async (req, res) => {
+summarizeRouter.post("/chat", boundedLegacy(async (req, res) => {
   const { messages, keepRecent, targetSummaryTokens, model, provider, apiKey } = req.body ?? {};
 
   if (!Array.isArray(messages) || messages.length === 0) {
@@ -70,6 +71,7 @@ summarizeRouter.post("/chat", async (req, res) => {
     }
   }
 
+  if(messages.reduce((sum,m)=>sum+m.role.length+m.content.length,0)>MAX_CHARS)return res.status(413).json({error:"Chat transcript too large."});
   if (keepRecent !== undefined && (!Number.isSafeInteger(keepRecent) || keepRecent < 0 || keepRecent > 200)) return res.status(400).json({ error: "keepRecent must be 0–200." });
   if (targetSummaryTokens !== undefined && (!Number.isSafeInteger(targetSummaryTokens) || targetSummaryTokens < 1 || targetSummaryTokens > 16000)) return res.status(400).json({ error: "targetSummaryTokens must be 1–16000." });
   try {
@@ -85,4 +87,4 @@ summarizeRouter.post("/chat", async (req, res) => {
   } catch (err) {
     llmErrorResponse(res, err);
   }
-});
+}));

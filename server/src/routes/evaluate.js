@@ -1,3 +1,4 @@
+import { boundedLegacy } from "../middleware/security.js";
 import { Router } from "express";
 import { compareContexts } from "../services/evaluator.js";
 import { getAvailableProvider } from "../services/llmClient.js";
@@ -15,7 +16,7 @@ function llmErrorResponse(res, err) {
       .status(429)
       .json({ error: "Rate limited by the LLM provider's free tier. Wait a moment and try again." });
   }
-  console.error(err);
+  console.error("[route] request failed");
   return res.status(502).json({ error: "The LLM provider request failed. Try again shortly." });
 }
 
@@ -24,7 +25,7 @@ evaluateRouter.get("/status", (req, res) => {
   res.json({ available: provider !== null, provider });
 });
 
-evaluateRouter.post("/compare", async (req, res) => {
+evaluateRouter.post("/compare", boundedLegacy(async (req, res) => {
   const { query, rawContext, engineeredContext, referenceAnswer, model, provider, apiKey } = req.body ?? {};
 
   if (typeof query !== "string" || !query.trim()) {
@@ -54,4 +55,4 @@ evaluateRouter.post("/compare", async (req, res) => {
   } catch (err) {
     llmErrorResponse(res, err);
   }
-});
+}));

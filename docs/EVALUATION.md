@@ -33,3 +33,7 @@ Run `--check` to gate the baseline gold-span recall floors and budget compliance
 
 ### Live pilot snapshot
 Four of four paired requests completed using Groq `openai/gpt-oss-20b`. At 96 tokens, mean normalized answer F1 was 46.70% raw versus 59.92% Studio; exact match was 25% for both. Token savings across pairs: 90.7–95.3% (question included in the backend token estimate). One pair lost F1 after compression. This is a tiny descriptive pilot, not statistically reliable evidence of superiority. All per-case metrics and model identity are in the report.
+
+## Phase 9 regression note
+
+The segmentation performance change passed the same 600-run retrieval regression without changing aggregate gold-span recall or budget compliance. The four-pair live answer-quality pilot above is a Phase 8 snapshot; Phase 9 adds separate system instructions and structured source evidence, so its provider outputs require a fresh answer-quality study before claiming equivalence.

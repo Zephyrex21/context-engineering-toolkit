@@ -3,21 +3,23 @@ import { ThemeProvider } from "./context/ThemeContext.jsx";
 import { ApiKeyProvider } from "./context/ApiKeyContext.jsx";
 import { AmbientBackground } from "./components/AmbientBackground.jsx";
 import { ColdStartBanner } from "./components/ColdStartBanner.jsx";
-import { Sidebar } from "./components/Sidebar.jsx";
-import { MobileNav } from "./components/MobileNav.jsx";
+
 import { ThemeToggle } from "./components/ThemeToggle.jsx";
 import { Home } from "./components/Home.jsx";
-import { PipelineVisualizer } from "./components/PipelineVisualizer.jsx";
-import { Dashboard } from "./components/Dashboard.jsx";
-import { TokenCounter } from "./components/TokenCounter.jsx";
-import { ContextSelector } from "./components/ContextSelector.jsx";
-import { Compressor } from "./components/Compressor.jsx";
-import { Summarizer } from "./components/Summarizer.jsx";
-import { Evaluator } from "./components/Evaluator.jsx";
+
 import { ALL_TABS } from "./tabsConfig.js";
 
-const Benchmarks = lazy(() => import("./components/Benchmarks.jsx"));
-const Studio = lazy(() => import("./components/Studio.jsx"));
+const PipelineVisualizer = lazy(() => import("./components/PipelineVisualizer.jsx").then(m => ({ default: m.PipelineVisualizer })));
+const Dashboard = lazy(() => import("./components/Dashboard.jsx").then(m => ({ default: m.Dashboard })));
+const TokenCounter = lazy(() => import("./components/TokenCounter.jsx").then(m => ({ default: m.TokenCounter })));
+const ContextSelector = lazy(() => import("./components/ContextSelector.jsx").then(m => ({ default: m.ContextSelector })));
+const Compressor = lazy(() => import("./components/Compressor.jsx").then(m => ({ default: m.Compressor })));
+const Summarizer = lazy(() => import("./components/Summarizer.jsx").then(m => ({ default: m.Summarizer })));
+const Evaluator = lazy(() => import("./components/Evaluator.jsx").then(m => ({ default: m.Evaluator })));
+import { Sidebar } from "./components/Sidebar.jsx";
+import { MobileNav } from "./components/MobileNav.jsx";
+import Benchmarks from "./components/Benchmarks.jsx";
+import Studio from "./components/Studio.jsx";
 const PANELS = {
   studio: Studio,
   benchmarks: Benchmarks,
@@ -41,6 +43,7 @@ function AppShell() {
 
   return (
     <div className="min-h-screen bg-void text-ink flex">
+      <a href="#main-content" onClick={e=>{e.preventDefault();document.getElementById("main-content")?.focus();}} className="skip-link">Skip to main content</a>
       <AmbientBackground />
       {!isHome && <Sidebar activeTab={tab} onSelect={navigate} />}
 
@@ -48,7 +51,7 @@ function AppShell() {
         {isHome ? <header className="studio-nav"><button onClick={()=>navigate("home")} className="font-semibold text-ink">Context Intelligence Studio</button><div className="flex gap-3 items-center"><ThemeToggle compact/><a href="https://github.com/Zephyrex21/context-engineering-toolkit" className="text-sm text-mute">GitHub</a><button className="studio-primary" onClick={()=>navigate("studio")}>Open Studio</button></div></header> : <MobileNav activeTab={tab} onSelect={navigate} />}
 
         <div className="max-w-7xl w-full mx-auto px-6 py-10 lg:py-12 flex-1">
-          <ColdStartBanner />
+          {!isHome && tab !== "benchmarks" && <ColdStartBanner />}
 
           {!isHome && (
             <header className="mb-8">
@@ -67,8 +70,8 @@ function AppShell() {
             </header>
           )}
 
-          <main>
-            {isHome ? <Home onNavigate={navigate} /> : ActivePanel && <Suspense fallback={<p className="text-sm text-mute">Loading workspace…</p>}><ActivePanel /></Suspense>}
+          <main id="main-content" tabIndex={-1}>
+            {isHome ? <Home onNavigate={navigate} /> : ActivePanel && <Suspense fallback={<div className="min-h-[80vh] text-sm text-mute" role="status">Loading workspace…</div>}><ActivePanel /></Suspense>}
           </main>
 
           <footer className="mt-14 pt-6 border-t border-line">

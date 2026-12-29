@@ -1,3 +1,4 @@
+import { boundedLegacy } from "../middleware/security.js";
 import { Router } from "express";
 import { selectContext } from "../services/contextSelector.js";
 import { getEmbeddingMode } from "../services/embeddings.js";
@@ -10,7 +11,7 @@ contextRouter.get("/status", (req, res) => {
   res.json({ embeddingMode: getEmbeddingMode() });
 });
 
-contextRouter.post("/select", async (req, res) => {
+contextRouter.post("/select", boundedLegacy(async (req, res) => {
   const {
     document,
     query,
@@ -59,7 +60,7 @@ contextRouter.post("/select", async (req, res) => {
     });
     res.json(result);
   } catch (err) {
-    console.error(err);
+    console.error("[route] request failed");
     res.status(500).json({ error: "Failed to select context." });
   }
-});
+}));

@@ -21,8 +21,7 @@ function KeyPanel({ apiKey, setApiKey, provider, setProvider, hasKey }) {
           Bring your own key
         </span>
         <p className="text-[11px] text-mute leading-relaxed">
-          Optional. Skips this demo's shared rate limit entirely — sent per-request only, never
-          stored anywhere.
+          Optional. Bypasses the shared provider quota, not per-visitor limits. Sent per request; stored only in memory until refresh.
         </p>
       </div>
 
@@ -32,6 +31,7 @@ function KeyPanel({ apiKey, setApiKey, provider, setProvider, hasKey }) {
             key={p}
             type="button"
             onClick={() => setProvider(p)}
+            aria-pressed={provider === p}
             className={`px-2.5 py-1 rounded-xl text-[11px] font-mono uppercase transition-colors ${
               provider === p ? "bg-gauge/15 text-gauge" : "text-mute hover:text-ink/70"
             }`}
@@ -43,6 +43,8 @@ function KeyPanel({ apiKey, setApiKey, provider, setProvider, hasKey }) {
 
       <input
         type="password"
+        aria-label="Provider API key"
+        maxLength={512}
         value={apiKey}
         onChange={(e) => setApiKey(e.target.value)}
         placeholder={provider === "gemini" ? "AIza..." : "gsk_..."}
