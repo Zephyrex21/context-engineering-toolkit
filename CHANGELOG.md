@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.0 — validation extension
+- Cross-dataset evaluation on 200 HotpotQA questions and 300 SciFact claims, with 3,000 budget-matched runs, annotated evidence scoring, and reproducible raw metrics.
+- Six executable end-to-end client journeys, CI verification, dashboard results, and an opt-in independent developer report template.
+- Independent user adoption and model-answer studies remain open.
+
 ## 2.1.0 — release candidate
 - Query-local rank fusion, explicit BM25 and classic strategies, adaptive optimization, guarded near-duplicate removal.
 - Reproducible 1,000-question SQuAD evaluation (10,000 comparisons) with MRR, paired bootstrap intervals and compressed per-case results.

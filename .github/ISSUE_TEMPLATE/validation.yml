@@ -1,0 +1,53 @@
+name: Independent developer validation
+description: Share a voluntary, non-sensitive trial of Context Intelligence Studio.
+title: "[Validation] "
+body:
+  - type: markdown
+    attributes:
+      value: "This is a public GitHub issue. Do not include private documents, prompts, credentials, customer data, contact information or unpublished work. Use public or synthetic inputs only. Participation is voluntary."
+  - type: dropdown
+    id: workflow
+    attributes:
+      label: Workflow
+      options:
+        - RAG retrieval
+        - Coding assistant
+        - Research / document analysis
+        - Conversation / agent memory
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+    validations:
+      required: true
+  - type: textarea
+    id: numbers
+    attributes:
+      label: Measured results
+      description: "Original tokens, optimized tokens, budget, evidence retained, and whether the optimized input still supported your task. Include failures too; omit sensitive content."
+    validations:
+      required: true
+  - type: dropdown
+    id: usability
+    attributes:
+      label: Ease of integration
+      options:
+        - "1 - Very difficult"
+        - "2 - Difficult"
+        - "3 - Acceptable"
+        - "4 - Easy"
+        - "5 - Very easy"
+  - type: textarea
+    id: feedback
+    attributes:
+      label: What worked or failed?
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Public report consent
+      options:
+        - label: I understand this report is public and may be summarized in aggregate project validation results.
+          required: true

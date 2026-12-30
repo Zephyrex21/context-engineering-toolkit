@@ -50,6 +50,12 @@ Route-level code splitting, bounded segmentation, request validation, local conc
 
 The gain is +0.875 percentage points at both budgets; the 96-token paired confidence interval includes zero. This measures retrieval evidence, not answer correctness. [Full protocol, raw results and limitations](docs/PHASES_10_17.md).
 
+## Independent public-data validation
+
+The cross-dataset validation suite evaluates 200 HotpotQA multi-hop questions and all 300 labeled SciFact test claims at two fixed token budgets. It compares prefix truncation, BM25 and Studio rank fusion, verifies source provenance, and separates document recall from sentence-level evidence recall. Six automated end-to-end integration journeys also exercise JavaScript, Python, both CLIs, MCP and SSE. All 3,000 real-data runs complied with token and provenance checks; all six journeys passed. Fusion recall at 384 tokens was 70.12% (HotpotQA) and 74.07% (SciFact), versus 70.09% and 74.71% for BM25. All four paired confidence intervals include zero, so no consistent superiority is claimed.
+
+[Validation protocol and measured results](docs/REAL_WORLD_VALIDATION.md) · [Submit a voluntary developer trial](https://github.com/Zephyrex21/context-engineering-toolkit/issues/new?template=validation.yml). Independent human trials remain open.
+
 ## Architecture
 
 ```mermaid
@@ -168,7 +174,7 @@ The GitHub Actions workflows run server tests, controlled and real-data benchmar
 | 13 | Workspace UX and performance | Implemented; independent performance target verification pending |
 | 14 | Developer ecosystem | Installable JS/Python SDK, CLI, MCP, Docker; registry publication pending |
 | 15 | Production reliability | Request telemetry, validation and bounded load check; external audit pending |
-| 16 | Real-world validation | 5 authored scenarios; independent users and case studies pending |
+| 16 | Real-world validation | Cross-dataset public evaluation and 6 end-to-end integration journeys; independent users pending |
 | 17 | Stable release | 2.1 release candidate; external acceptance gates pending |
 
 See [remaining release gates](docs/REVIVAL.md) and [2.1 evidence](docs/PHASES_10_17.md). Earlier development history: [build log](docs/BUILD_LOG.md), [original writeup](docs/WRITEUP.md). Historical screenshots in `docs/screenshots` depict the previous interface.

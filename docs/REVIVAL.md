@@ -33,3 +33,6 @@ Keep the previous production deployment available for rollback. Set Render root 
 
 ## Phases 10–17 (2.1 release candidate)
 See [implementation and measured evidence](PHASES_10_17.md) and [changelog](../CHANGELOG.md). Phase 10–15 code deliverables are implemented; Phase 11, 15, 16 and 17 have external validation or release gates remaining. Do not mark them fully validated from authored fixtures, local bursts or a single retrieval dataset.
+
+### Phase 16 validation extension
+[Independent public-data and developer integration study](REAL_WORLD_VALIDATION.md): HotpotQA and SciFact, 500 evaluation cases, 3,000 method/budget runs, six executable client journeys and a voluntary external pilot. This is broader empirical evidence, not independent human adoption.

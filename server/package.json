@@ -15,7 +15,9 @@
     "benchmark:load": "node benchmarks/load-local.js",
     "benchmark:advanced": "node benchmarks/advanced.js",
     "benchmark:paired": "node benchmarks/paired-answers.js",
-    "benchmark:cases": "node benchmarks/case-studies.js"
+    "benchmark:cases": "node benchmarks/case-studies.js",
+    "benchmark:external": "node benchmarks/external.js",
+    "benchmark:integration": "node benchmarks/workflow-integration.js"
   },
   "dependencies": {
     "@huggingface/transformers": "^4.4.0",

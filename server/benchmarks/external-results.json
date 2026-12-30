@@ -1,0 +1,213 @@
+{
+  "methods": [
+    "prefix",
+    "bm25",
+    "fusion"
+  ],
+  "budgets": [
+    192,
+    384
+  ],
+  "datasets": {
+    "hotpotqa": {
+      "cases": 200,
+      "metric": "Supporting sentence macro-recall (all non-whitespace characters covered by provenance)",
+      "metrics": {
+        "192": {
+          "prefix": {
+            "recall": 0.12724999999999997,
+            "completeEvidence": 0.015,
+            "hitRate": 0.245,
+            "budgetCompliance": 1,
+            "provenanceValidity": 1,
+            "medianReduction": 0.8495848190449304,
+            "medianLatencyMs": 7,
+            "deltaVsBM25": -0.4543333333333333,
+            "paired95CI": [
+              -0.5087499999999998,
+              -0.40125
+            ]
+          },
+          "bm25": {
+            "recall": 0.5815833333333332,
+            "completeEvidence": 0.285,
+            "hitRate": 0.89,
+            "budgetCompliance": 1,
+            "provenanceValidity": 1,
+            "medianReduction": 0.8499563073003836,
+            "medianLatencyMs": 36,
+            "deltaVsBM25": 0,
+            "paired95CI": [
+              0,
+              0
+            ]
+          },
+          "fusion": {
+            "recall": 0.5738333333333333,
+            "completeEvidence": 0.265,
+            "hitRate": 0.905,
+            "budgetCompliance": 1,
+            "provenanceValidity": 1,
+            "medianReduction": 0.8495848190449304,
+            "medianLatencyMs": 51,
+            "deltaVsBM25": -0.00775,
+            "paired95CI": [
+              -0.027999999999999997,
+              0.011666666666666667
+            ]
+          }
+        },
+        "384": {
+          "prefix": {
+            "recall": 0.28674999999999995,
+            "completeEvidence": 0.08,
+            "hitRate": 0.505,
+            "budgetCompliance": 1,
+            "provenanceValidity": 1,
+            "medianReduction": 0.6991696380898608,
+            "medianLatencyMs": 21,
+            "deltaVsBM25": -0.41416666666666685,
+            "paired95CI": [
+              -0.47,
+              -0.3541666666666668
+            ]
+          },
+          "bm25": {
+            "recall": 0.7009166666666665,
+            "completeEvidence": 0.44,
+            "hitRate": 0.955,
+            "budgetCompliance": 1,
+            "provenanceValidity": 1,
+            "medianReduction": 0.6992861873574214,
+            "medianLatencyMs": 63,
+            "deltaVsBM25": 0,
+            "paired95CI": [
+              0,
+              0
+            ]
+          },
+          "fusion": {
+            "recall": 0.70125,
+            "completeEvidence": 0.425,
+            "hitRate": 0.96,
+            "budgetCompliance": 1,
+            "provenanceValidity": 1,
+            "medianReduction": 0.6992861873574214,
+            "medianLatencyMs": 77,
+            "deltaVsBM25": 0.00033333333333333327,
+            "paired95CI": [
+              -0.02291666666666666,
+              0.02441666666666667
+            ]
+          }
+        }
+      }
+    },
+    "scifact": {
+      "cases": 300,
+      "metric": "Relevant document macro-recall (at least one retained segment from labeled document; not sentence-level verification)",
+      "metrics": {
+        "192": {
+          "prefix": {
+            "recall": 0.5248333333333333,
+            "completeEvidence": 0.5133333333333333,
+            "hitRate": 0.5433333333333333,
+            "budgetCompliance": 1,
+            "provenanceValidity": 1,
+            "medianReduction": 0.9413292576066908,
+            "medianLatencyMs": 8,
+            "deltaVsBM25": -0.13322222222222224,
+            "paired95CI": [
+              -0.1827777777777778,
+              -0.08600000000000002
+            ]
+          },
+          "bm25": {
+            "recall": 0.6580555555555555,
+            "completeEvidence": 0.6366666666666667,
+            "hitRate": 0.68,
+            "budgetCompliance": 1,
+            "provenanceValidity": 1,
+            "medianReduction": 0.941445540887571,
+            "medianLatencyMs": 129,
+            "deltaVsBM25": 0,
+            "paired95CI": [
+              0,
+              0
+            ]
+          },
+          "fusion": {
+            "recall": 0.6680555555555555,
+            "completeEvidence": 0.6466666666666666,
+            "hitRate": 0.69,
+            "budgetCompliance": 1,
+            "provenanceValidity": 1,
+            "medianReduction": 0.9415623828995978,
+            "medianLatencyMs": 158,
+            "deltaVsBM25": 0.01,
+            "paired95CI": [
+              -0.016666666666666666,
+              0.03666666666666667
+            ]
+          }
+        },
+        "384": {
+          "prefix": {
+            "recall": 0.5964999999999999,
+            "completeEvidence": 0.5833333333333334,
+            "hitRate": 0.6133333333333333,
+            "budgetCompliance": 1,
+            "provenanceValidity": 1,
+            "medianReduction": 0.8826585152133818,
+            "medianLatencyMs": 21,
+            "deltaVsBM25": -0.15055555555555555,
+            "paired95CI": [
+              -0.19055555555555556,
+              -0.11305555555555558
+            ]
+          },
+          "bm25": {
+            "recall": 0.7470555555555555,
+            "completeEvidence": 0.7233333333333334,
+            "hitRate": 0.77,
+            "budgetCompliance": 1,
+            "provenanceValidity": 1,
+            "medianReduction": 0.8826585152133818,
+            "medianLatencyMs": 216.5,
+            "deltaVsBM25": 0,
+            "paired95CI": [
+              0,
+              0
+            ]
+          },
+          "fusion": {
+            "recall": 0.7406666666666666,
+            "completeEvidence": 0.72,
+            "hitRate": 0.76,
+            "budgetCompliance": 1,
+            "provenanceValidity": 1,
+            "medianReduction": 0.8826585152133818,
+            "medianLatencyMs": 253.5,
+            "deltaVsBM25": -0.006388888888888888,
+            "paired95CI": [
+              -0.0225,
+              0.010555555555555556
+            ]
+          }
+        }
+      },
+      "corpusSize": 5183,
+      "candidateRecallAt10": 0.7909444444444444,
+      "candidateHitRate": 0.81
+    }
+  },
+  "runs": 3000,
+  "hashes": {
+    "hotpot-0.json": "d2d4806c1337dc8e60958ac06647c630716479695bac029336f0e8ae3ba2234b",
+    "hotpot-100.json": "442a605c314ce2e4554b8b65e4e822ccee0d27918ad9734107e33046797ca79c",
+    "scifact/corpus.jsonl": "dec31c8182f3d744c7d2c09423756fd1d17cbef75808db13ba01cc0aab4d1ac6",
+    "scifact/queries.jsonl": "8ff84a7c903f722981cd8d595c022660140c51867b27608a6d4910db86080313",
+    "scifact/qrels/test.tsv": "0864bb985e0ca2367ba217977e72004d549054b2b06666ed9d4825ac7c21284c"
+  },
+  "limitations": "HotpotQA first 200 validation rows, distractor setting with gold passages supplied; SciFact all labeled test claims, BM25 top-10 corpus candidates without gold injection. Retrieval only, not answer accuracy or independent developer adoption."
+}

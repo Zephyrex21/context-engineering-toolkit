@@ -40,6 +40,9 @@ jobs:
           npm run benchmark:advanced -- --dataset /tmp/squad-dev.json --questions 20
           npm run benchmark:cases
           npm pack ./sdk --dry-run
+      - name: End-to-end developer workflows
+        working-directory: server
+        run: npm run benchmark:integration
       - name: Python SDK tests
         run: PYTHONPATH=packages/python/src python3 -m unittest discover -s packages/python/tests
 

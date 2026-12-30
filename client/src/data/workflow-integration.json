@@ -1,0 +1,53 @@
+{
+  "type": "Automated end-to-end journeys using public repository API documentation; not independent human usage",
+  "results": [
+    {
+      "name": "JavaScript SDK / HTTP",
+      "passed": true,
+      "originalTokens": 997,
+      "finalTokens": 256,
+      "reductionPercent": 74.3,
+      "latencyMs": 716
+    },
+    {
+      "name": "Python SDK / HTTP",
+      "passed": true,
+      "originalTokens": 997,
+      "finalTokens": 256,
+      "reductionPercent": 74.3,
+      "latencyMs": 630
+    },
+    {
+      "name": "Installable remote CLI / HTTP",
+      "passed": true,
+      "originalTokens": 997,
+      "finalTokens": 256,
+      "reductionPercent": 74.3,
+      "latencyMs": 766
+    },
+    {
+      "name": "Local CLI / subprocess",
+      "passed": true,
+      "originalTokens": 997,
+      "finalTokens": 256,
+      "reductionPercent": 74.3,
+      "latencyMs": 1876
+    },
+    {
+      "name": "MCP SDK / stdio",
+      "passed": true,
+      "originalTokens": 997,
+      "finalTokens": 256,
+      "reductionPercent": 74.3,
+      "latencyMs": 2387
+    },
+    {
+      "name": "SSE streaming / HTTP",
+      "passed": true,
+      "originalTokens": 997,
+      "finalTokens": 256,
+      "reductionPercent": 74.3,
+      "latencyMs": 85
+    }
+  ]
+}
