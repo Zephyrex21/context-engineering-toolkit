@@ -45,14 +45,13 @@ function AppShell() {
     <div className="min-h-screen bg-void text-ink flex">
       <a href="#main-content" onClick={e=>{e.preventDefault();document.getElementById("main-content")?.focus();}} className="skip-link">Skip to main content</a>
       <AmbientBackground />
+      <ColdStartBanner />
       {!isHome && <Sidebar activeTab={tab} onSelect={navigate} />}
 
       <div className="flex-1 min-w-0 flex flex-col">
         {isHome ? <header className="studio-nav"><button onClick={()=>navigate("home")} className="font-semibold text-ink">Context Intelligence Studio</button><div className="flex gap-3 items-center"><ThemeToggle compact/><a href="https://github.com/Zephyrex21/context-engineering-toolkit" className="text-sm text-mute">GitHub</a><button className="studio-primary" onClick={()=>navigate("studio")}>Open Studio</button></div></header> : <MobileNav activeTab={tab} onSelect={navigate} />}
 
         <div className="max-w-7xl w-full mx-auto px-6 py-10 lg:py-12 flex-1">
-          {!isHome && tab !== "benchmarks" && <ColdStartBanner />}
-
           {!isHome && (
             <header className="mb-8">
               <div className="flex items-center gap-2 mb-2">
