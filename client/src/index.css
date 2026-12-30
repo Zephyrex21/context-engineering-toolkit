@@ -248,3 +248,53 @@
   .home-flow-connection i, .home-motion-toggle { display: none; }
   .home-card:hover, .home-action:hover, .home-tool:hover .home-tool-icon, .home-tool:hover .home-tool-arrow { transform: none; }
 }
+
+/* Advanced capabilities: compact explanatory diagrams, not live metrics. */
+.cap-section { display: grid; gap: 22px; }
+.cap-section-header h2 { font-size: clamp(1.8rem, 3.6vw, 2.65rem); font-weight: 700; letter-spacing: -.045em; line-height: 1.16; }
+.cap-section-header p { color: rgb(var(--color-mute)); max-width: 650px; line-height: 1.65; margin-top: 10px; font-size: 15px; }
+.cap-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; }
+.cap-card { display: flex; flex-direction: column; min-width: 0; gap: 12px; padding: 20px; border: 1px solid rgb(var(--color-line)); background: rgb(var(--color-surface)); border-radius: 20px; box-shadow: 0 5px 16px #18223e08; }
+.cap-card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.cap-icon { display: grid; flex: 0 0 auto; place-items: center; width: 37px; height: 37px; border-radius: 11px; color: rgb(var(--color-accent)); background: rgb(var(--color-accent)/.10); }
+.cap-status { color: rgb(var(--color-mute)); background: rgb(var(--color-void)); border: 1px solid rgb(var(--color-line)); border-radius: 999px; font-size: 10px; padding: 4px 8px; text-align: center; }
+.cap-card h3, .cap-integrations h3 { color: rgb(var(--color-ink)); font-weight: 650; font-size: 17px; letter-spacing: -.025em; line-height: 1.35; }
+.cap-card p, .cap-integrations p { font-size: 13px; color: rgb(var(--color-mute)); line-height: 1.65; }
+.cap-action { display: inline-flex; align-items: center; gap: 7px; align-self: flex-start; text-align: left; color: rgb(var(--color-accent)); font-size: 12px; font-weight: 600; padding: 5px 0; line-height: 1.4; }
+.cap-card .cap-action { margin-top: auto; }
+.cap-action span { display: inline-block; transition: transform .2s ease; font-size: 15px; }
+.cap-action:hover span, .cap-action:focus-visible span { transform: translate(3px,-2px); }
+.cap-preview { display: grid; place-items: center; overflow: hidden; height: 120px; padding: 12px; border-radius: 12px; border: 1px solid rgb(var(--color-line)/.8); background: radial-gradient(ellipse at 50% 40%, rgb(var(--color-accent)/.09), transparent 80%), rgb(var(--color-void)/.75); font-family: "JetBrains Mono Studio", monospace; font-size: 10px; color: rgb(var(--color-mute)); }
+.cap-router, .cap-graph, .cap-neural { display: flex; align-items: center; justify-content: center; width: 100%; gap: 4px; }
+.cap-node, .cap-routes span { white-space: nowrap; border: 1px solid rgb(var(--color-line)); background: rgb(var(--color-surface)); border-radius: 6px; padding: 7px 6px; text-align: center; }
+.cap-node-primary, .cap-routes .cap-active { border-color: rgb(var(--color-accent)/.45); color: rgb(var(--color-accent)); background: rgb(var(--color-accent)/.10); }
+.cap-connector { height: 1px; background: rgb(var(--color-accent)/.55); flex: 1 1 14px; max-width: 30px; min-width: 6px; position: relative; }
+.cap-connector::after { content: ""; position: absolute; width: 5px; height: 5px; border-radius: 50%; background: rgb(var(--color-accent)); top: -2px; left: 0; opacity: 0; }
+.cap-card:hover .cap-connector::after, .cap-card:focus-within .cap-connector::after { animation: cap-packet 1.4s ease-in-out infinite; }
+@keyframes cap-packet { 0% { left: 0; opacity: 0; } 20%,80% { opacity: 1; } 100% { left: calc(100% - 5px); opacity: 0; } }
+.cap-routes, .cap-graph-middle { display: grid; gap: 5px; }
+.cap-routes span { padding: 4px 6px; }
+.cap-vector { display: grid; grid-template-columns: repeat(4, 12px); gap: 4px; }
+.cap-vector i { aspect-ratio: 1; border-radius: 3px; background: rgb(var(--color-accent)/var(--cell-alpha)); }
+.cap-rank-list { display: grid; gap: 8px; width: 44%; }
+.cap-rank-list span { height: 8px; background: rgb(var(--color-line)); border-radius: 3px; }
+.cap-rank-list i { display: block; height: 100%; width: var(--bar); border-radius: 3px; background: linear-gradient(90deg,#6378ef,#32aeaa); transform-origin: left; transition: transform .25s; }
+.cap-card:hover .cap-rank-list i { transform: scaleX(.92); }
+.cap-budget { width: 100%; max-width: 245px; display: grid; gap: 10px; }
+.cap-budget-blocks { display: grid; grid-template-columns: repeat(9,1fr); gap: 4px; margin-top: 4px; }
+.cap-budget-blocks i { height: 12px; background: rgb(var(--color-accent)/.22); border-radius: 3px; transition: opacity .2s; }
+.cap-budget-kept i { background: rgb(var(--color-safe)/.65); }
+.cap-budget-kept i:nth-child(n+6) { background: transparent; border: 1px dashed rgb(var(--color-line)); }
+.cap-card:hover .cap-budget-blocks:not(.cap-budget-kept) i:nth-child(n+6) { opacity: .25; }
+.cap-trace, .cap-benchmark { display: grid; width: 100%; max-width: 230px; gap: 6px; }
+.cap-trace > span, .cap-benchmark > span { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid rgb(var(--color-line)); padding: 4px 2px; }
+.cap-trace i, .cap-benchmark i { flex: 0 0 6px; height: 6px; border-radius: 50%; background: rgb(var(--color-accent)); }
+.cap-trace b { margin-left: auto; color: rgb(var(--color-safe)); }
+.cap-benchmark .cap-comparison { color: rgb(var(--color-accent)); justify-content: center; border: 0; }
+.cap-integrations { display: flex; align-items: center; gap: 14px; padding: 19px 20px; border: 1px solid rgb(var(--color-line)); border-radius: 16px; background: rgb(var(--color-surface)); }
+.cap-integrations > div { flex: 1; min-width: 0; }
+.cap-integrations .cap-action { align-self: center; }
+.home-motion-paused .cap-preview *::after { animation: none; }
+@media (max-width: 1000px) { .cap-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 600px) { .cap-grid { grid-template-columns: minmax(0,1fr); } .cap-card { padding: 16px; } .cap-integrations { flex-wrap: wrap; } .cap-integrations .cap-action { flex-basis: 100%; } }
+@media (prefers-reduced-motion: reduce) { .cap-action:hover span, .cap-action:focus-visible span, .cap-card:hover .cap-rank-list i { transform: none; } }

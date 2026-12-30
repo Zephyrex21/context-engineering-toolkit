@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { NAV_GROUPS } from "../tabsConfig.js";
 import { NavIcon } from "./NavIcon.jsx";
 import { Logo } from "./Logo.jsx";
+import { AdvancedCapabilities } from "./AdvancedCapabilities.jsx";
 
 const HIGHLIGHTS = [
   { label: "Infrastructure cost", value: "Free-first" },
@@ -104,6 +105,8 @@ export function Home({ onNavigate }) {
         <ContextFlow paused={paused} onToggle={() => setPaused(value => !value)} />
       </section>
 
+      <AdvancedCapabilities onNavigate={onNavigate} />
+
       {/* Highlights */}
       <section className="home-reveal grid grid-cols-3 gap-3 sm:gap-4 max-w-xl">
         {HIGHLIGHTS.map((h) => (
@@ -177,7 +180,7 @@ export function Home({ onNavigate }) {
           Free-tier-first architecture
         </h2>
         <p className="text-[13px] text-mute leading-relaxed">
-          Local embeddings mean selection costs nothing no matter how many times you run it.
+          Keyless lexical retrieval runs without a model API. Optional local neural models require operator configuration and validation.
           Extractive compression is pure computation — zero API calls. The LLM only gets involved
           when the free path genuinely isn't enough. Gemini and Groq's free tiers, MongoDB Atlas's
           free tier, and free hosting on Render and Vercel can support the demo. Provider availability and quotas vary; no paid plan is required for extractive optimization.

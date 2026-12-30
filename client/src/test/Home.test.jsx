@@ -50,6 +50,21 @@ describe("Home", () => {
     expect(container.querySelector(".home-page")).not.toHaveClass("home-motion-paused");
   });
 
+  it("showcases the advanced capabilities below the hero and labels neural ranking as unavailable live", async () => {
+    const user = userEvent.setup();
+    const onNavigate = vi.fn();
+    const { container } = render(<Home onNavigate={onNavigate} />);
+    const section = screen.getByRole("region", { name: "Advanced capabilities" });
+    expect(container.querySelector(".home-hero").nextElementSibling).toBe(section);
+    expect(section.querySelectorAll("article")).toHaveLength(6);
+    expect(screen.getByText("Optional · not live")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Read model architecture" })).toHaveAttribute("href", expect.stringContaining("PHASES_18_20.md"));
+    await user.click(screen.getByRole("button", { name: "Explore adaptive routing" }));
+    expect(onNavigate).toHaveBeenLastCalledWith("studio");
+    await user.click(screen.getByRole("button", { name: "Explore benchmarks" }));
+    expect(onNavigate).toHaveBeenLastCalledWith("benchmarks");
+  });
+
   it("renders no 'Phase' wording", () => {
     render(<Home onNavigate={vi.fn()} />);
     expect(screen.queryByText(/phase/i)).not.toBeInTheDocument();
