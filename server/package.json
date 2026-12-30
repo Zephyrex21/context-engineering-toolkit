@@ -1,6 +1,6 @@
 {
   "name": "context-toolkit-server",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "type": "module",
   "private": true,
   "scripts": {
@@ -17,7 +17,9 @@
     "benchmark:paired": "node benchmarks/paired-answers.js",
     "benchmark:cases": "node benchmarks/case-studies.js",
     "benchmark:external": "node benchmarks/external.js",
-    "benchmark:integration": "node benchmarks/workflow-integration.js"
+    "benchmark:integration": "node benchmarks/workflow-integration.js",
+    "benchmark:advanced-engine": "node benchmarks/advanced-engine.js",
+    "benchmark:neural-smoke": "node benchmarks/neural-smoke.js"
   },
   "dependencies": {
     "@huggingface/transformers": "^4.4.0",

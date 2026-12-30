@@ -3,11 +3,13 @@ import { buildTfidfVectors } from '../services/tfidf.js';
 import { cosineSimilarity } from '../services/similarity.js';
 import { embedTexts } from '../services/embeddings.js';
 import { rankChunks, nearDuplicate, queryCoverage } from './retrieval.js';
+import {advancedStrategies,planRetrieval,rankAdvanced} from './adaptive.js';
+import {localNeural} from './neural.js';
 import { compareContexts } from '../services/evaluator.js';
 
 export class InputError extends Error { constructor(message, status = 400) { super(message); this.status = status; } }
 const modes = ['fast', 'balanced', 'fidelity', 'auto'];
-const strategies = ['fusion','bm25','classic'];
+const strategies = ['fusion','bm25','classic',...advancedStrategies];
 const wordSet = text => new Set(text.toLowerCase().match(/[\p{L}\p{N}_]+/gu) || []);
 const normalized = text => text.toLowerCase().replace(/\s+/g, ' ').trim();
 const overlap = (a, b) => [...a].filter(w => b.has(w)).length / Math.max(1, a.size);
@@ -87,6 +89,7 @@ export async function optimizeContext(input, { onEvent = () => {}, signal } = {}
   const all = await stage('ingest', async()=>{const chunks=[];for(const source of sources){abort(signal);chunks.push(...segmentSource(source,model,Math.max(16,Math.min(effectiveMode==='fidelity'?180:120,budget)),1000-chunks.length));}return chunks;});
   if(all.length>1000) throw new InputError('Too many segments; reduce the input size.',413);
   const ranked = await stage('rank', async()=>{
+    if(advancedStrategies.includes(strategy)){const plan=planRetrieval({query,sources,budget,mode:effectiveMode,strategy,neuralEnabled:localNeural.enabled});return rankAdvanced(all,query,plan,{mode:effectiveMode,signal,neural:localNeural});}
     const corpus = [...all.map(c=>c.text),query]; let semantic = null;
     if(effectiveMode!=='fast' && strategy!=='bm25' && all.length<=300) { try { const r=await embedTexts(corpus); if(r.mode==='transformer') semantic=r.vectors; } catch { /* bounded lexical fallback */ } }
     if(strategy!=='classic')return {embeddingMode:semantic?'hybrid-transformer':strategy==='bm25'?'lexical-bm25':'lexical-fusion',items:rankChunks(all,query,{semantic,strategy})};
@@ -110,5 +113,5 @@ export async function optimizeContext(input, { onEvent = () => {}, signal } = {}
   let evaluation={status:'not_requested'};
   if(evaluate){evaluation=await stage('evaluate',async()=>{try {if(!packed.context.trim()) return {status:'skipped',reason:'Empty optimized context'};const result=await compareContexts({rawContext:raw,engineeredContext:packed.context,query,model,provider,apiKey,signal});return {status:'completed',...result};}catch(e){abort(signal);return {status:'unavailable',reason:'Provider evaluation failed; extractive result remains available.'};}});}
   const originalTokens=count(raw,model);
-  return {version:'2.1',mode,effectiveMode,strategy,quality:{queryTermCoverage:queryCoverage(query,packed.context),budgetUtilization:verification.finalTokens/budget,sourceCoverage:new Set(packed.kept.map(p=>p.sourceId)).size/sources.length,duplicateSegmentsRemoved:packed.rejected.filter(r=>r.reason==='duplicate').length},model,budget,originalTokens,finalTokens:verification.finalTokens,reductionPercent:originalTokens?Math.round(1000*(1-verification.finalTokens/originalTokens))/10:0,context:packed.context,embeddingMode:ranked.embeddingMode,evidence:verification.evidence,factRetention:verification.factRetention,budgetCompliant:true,tokenizerExact:verification.tokenizerExact,provenance:packed.kept,rejected:packed.rejected,segments:all.length,timeline,latencyMs:Math.round(performance.now()-started),evaluation};
+  return {version:'2.2',mode,effectiveMode,strategy,...(ranked.diagnostics?{retrievalDiagnostics:ranked.diagnostics}:{}),quality:{queryTermCoverage:queryCoverage(query,packed.context),budgetUtilization:verification.finalTokens/budget,sourceCoverage:new Set(packed.kept.map(p=>p.sourceId)).size/sources.length,duplicateSegmentsRemoved:packed.rejected.filter(r=>r.reason==='duplicate').length},model,budget,originalTokens,finalTokens:verification.finalTokens,reductionPercent:originalTokens?Math.round(1000*(1-verification.finalTokens/originalTokens))/10:0,context:packed.context,embeddingMode:ranked.embeddingMode,evidence:verification.evidence,factRetention:verification.factRetention,budgetCompliant:true,tokenizerExact:verification.tokenizerExact,provenance:packed.kept,rejected:packed.rejected,segments:all.length,timeline,latencyMs:Math.round(performance.now()-started),evaluation};
 }

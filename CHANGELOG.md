@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.2.0 — advanced retrieval
+- Adaptive route selection and bounded two-hop graph retrieval, with graph association diagnostics.
+- Optional local BGE embedding and cross-encoder integration, isolated worker and lexical fallback. Real neural inference verification pending.
+- Experimental strategies in Studio, API, SDK and MCP; unchanged stable fusion default.
+- 80-case paired regression (320 new lexical runs), documented mixed results and explicit release gates.
+
 ## 2.1.0 — validation extension
 - Cross-dataset evaluation on 200 HotpotQA questions and 300 SciFact claims, with 3,000 budget-matched runs, annotated evidence scoring, and reproducible raw metrics.
 - Six executable end-to-end client journeys, CI verification, dashboard results, and an opt-in independent developer report template.

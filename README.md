@@ -56,6 +56,10 @@ The cross-dataset validation suite evaluates 200 HotpotQA multi-hop questions an
 
 [Validation protocol and measured results](docs/REAL_WORLD_VALIDATION.md) · [Submit a voluntary developer trial](https://github.com/Zephyrex21/context-engineering-toolkit/issues/new?template=validation.yml). Independent human trials remain open.
 
+## Advanced retrieval engines (2.2)
+
+Adaptive routing, bounded two-hop cross-source graph association, and optional local BGE embeddings/cross-encoder reranking are now available as explicit strategies. The stable fusion default is preserved. The 80-case lexical regression produced 320 new runs with 100% budget and provenance compliance; graph retrieval improved HotpotQA at 384 tokens but regressed on SciFact, so it remains opt-in. Real neural model inference needs an authorized runtime smoke after the environment blocked unexpected telemetry. [Architecture, results and configuration](docs/PHASES_18_20.md).
+
 ## Architecture
 
 ```mermaid
@@ -176,6 +180,9 @@ The GitHub Actions workflows run server tests, controlled and real-data benchmar
 | 15 | Production reliability | Request telemetry, validation and bounded load check; external audit pending |
 | 16 | Real-world validation | Cross-dataset public evaluation and 6 end-to-end integration journeys; independent users pending |
 | 17 | Stable release | 2.1 release candidate; external acceptance gates pending |
+| 18 | Adaptive context engine | Implemented: deterministic route selection; experimental |
+| 19 | Semantic ranking | Optional BGE adapter implemented; real-model smoke blocked/pending |
+| 20 | Graph retrieval | Bounded graph implemented and regression-tested; mixed benchmark results |
 
 See [remaining release gates](docs/REVIVAL.md) and [2.1 evidence](docs/PHASES_10_17.md). Earlier development history: [build log](docs/BUILD_LOG.md), [original writeup](docs/WRITEUP.md). Historical screenshots in `docs/screenshots` depict the previous interface.
 

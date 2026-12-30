@@ -1,0 +1,131 @@
+{
+  "cases": 80,
+  "runs": 480,
+  "newRuns": 320,
+  "budgets": [
+    192,
+    384
+  ],
+  "methods": [
+    "fusion",
+    "adaptive",
+    "graph"
+  ],
+  "limitations": "Previously evaluated first 40 cases per dataset; archived fusion results used for exact paired recall, not latency comparisons. Fast lexical strategies only; no new neural benchmark or generalization claim.",
+  "datasets": {
+    "hotpotqa": {
+      "cases": 40,
+      "metrics": {
+        "192": {
+          "fusion": {
+            "recall": 0.555,
+            "completeEvidence": 0.3,
+            "budgetCompliance": 1,
+            "provenanceValidity": 1,
+            "deltaVsFusion": 0,
+            "graphRoutes": 0
+          },
+          "adaptive": {
+            "recall": 0.58,
+            "completeEvidence": 0.325,
+            "budgetCompliance": 1,
+            "provenanceValidity": 1,
+            "deltaVsFusion": 0.025,
+            "graphRoutes": 11
+          },
+          "graph": {
+            "recall": 0.5591666666666667,
+            "completeEvidence": 0.25,
+            "budgetCompliance": 1,
+            "provenanceValidity": 1,
+            "deltaVsFusion": 0.004166666666666664,
+            "graphRoutes": 40
+          }
+        },
+        "384": {
+          "fusion": {
+            "recall": 0.6754166666666668,
+            "completeEvidence": 0.425,
+            "budgetCompliance": 1,
+            "provenanceValidity": 1,
+            "deltaVsFusion": 0,
+            "graphRoutes": 0
+          },
+          "adaptive": {
+            "recall": 0.6879166666666667,
+            "completeEvidence": 0.45,
+            "budgetCompliance": 1,
+            "provenanceValidity": 1,
+            "deltaVsFusion": 0.0125,
+            "graphRoutes": 11
+          },
+          "graph": {
+            "recall": 0.7058333333333334,
+            "completeEvidence": 0.5,
+            "budgetCompliance": 1,
+            "provenanceValidity": 1,
+            "deltaVsFusion": 0.030416666666666668,
+            "graphRoutes": 40
+          }
+        }
+      }
+    },
+    "scifact": {
+      "cases": 40,
+      "metrics": {
+        "192": {
+          "fusion": {
+            "recall": 0.7625,
+            "completeEvidence": 0.75,
+            "budgetCompliance": 1,
+            "provenanceValidity": 1,
+            "deltaVsFusion": 0,
+            "graphRoutes": 0
+          },
+          "adaptive": {
+            "recall": 0.7625,
+            "completeEvidence": 0.75,
+            "budgetCompliance": 1,
+            "provenanceValidity": 1,
+            "deltaVsFusion": 0,
+            "graphRoutes": 2
+          },
+          "graph": {
+            "recall": 0.78125,
+            "completeEvidence": 0.75,
+            "budgetCompliance": 1,
+            "provenanceValidity": 1,
+            "deltaVsFusion": 0.01875,
+            "graphRoutes": 40
+          }
+        },
+        "384": {
+          "fusion": {
+            "recall": 0.8612500000000001,
+            "completeEvidence": 0.825,
+            "budgetCompliance": 1,
+            "provenanceValidity": 1,
+            "deltaVsFusion": 0,
+            "graphRoutes": 0
+          },
+          "adaptive": {
+            "recall": 0.8612500000000001,
+            "completeEvidence": 0.825,
+            "budgetCompliance": 1,
+            "provenanceValidity": 1,
+            "deltaVsFusion": 0,
+            "graphRoutes": 2
+          },
+          "graph": {
+            "recall": 0.8,
+            "completeEvidence": 0.775,
+            "budgetCompliance": 1,
+            "provenanceValidity": 1,
+            "deltaVsFusion": -0.061250000000000006,
+            "graphRoutes": 40
+          }
+        }
+      }
+    }
+  }
+}

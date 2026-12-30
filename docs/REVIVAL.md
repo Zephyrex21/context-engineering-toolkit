@@ -36,3 +36,6 @@ See [implementation and measured evidence](PHASES_10_17.md) and [changelog](../C
 
 ### Phase 16 validation extension
 [Independent public-data and developer integration study](REAL_WORLD_VALIDATION.md): HotpotQA and SciFact, 500 evaluation cases, 3,000 method/budget runs, six executable client journeys and a voluntary external pilot. This is broader empirical evidence, not independent human adoption.
+
+## Phases 18–20
+[Advanced retrieval engines and regression evidence](PHASES_18_20.md): adaptive and graph routes implemented and measured; optional BGE integration implemented but real model inference smoke not verified because the runtime triggered a security review. Stable fusion remains default.

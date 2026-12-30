@@ -6,3 +6,5 @@ const api = new ContextStudioClient({baseUrl:'https://context-toolkit-server.onr
 console.log(await api.optimize({sources:[{text:'The service uses PostgreSQL.'}],query:'Which database?',budget:64,strategy:'fusion'}));
 ```
 `context-studio --help` prints CLI options. The npm package is locally installable, not yet published to a registry.
+
+Version 2.2 accepts adaptive, graph and semantic retrieval strategies; stable fusion remains default. For semantic use balanced/fidelity mode and an operator-configured local server; inspect retrievalDiagnostics for the actual model/fallback.
