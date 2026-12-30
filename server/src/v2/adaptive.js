@@ -1,10 +1,12 @@
 import {contentTerms,rankChunks,terms} from './retrieval.js';
+import {predictRoute} from './router-model.js';
 // Explicit, deterministic router. Never uses evaluation facts or gold answers.
-export const advancedStrategies=['adaptive','semantic','graph'];
+export const advancedStrategies=['adaptive','semantic','graph','learned'];
 export function planRetrieval({query,sources,budget,mode,strategy,neuralEnabled=false}){
  const count=new Set(contentTerms(query)).size;
  const multiHop=sources.length>1&&/\b(?:both|same|different|compare|comparison|relationship|related|connection|connect|between|whose|which of|who (?:was|is) the|and (?:who|what|where|when|which|how)|(?:director|author|founder|spouse|parent|capital|birthplace) of)\b/i.test(query);
  const constrained=budget<96;
+ if(strategy==='learned')return {...predictRoute({query,sources,budget}),reason:'experimental learned graph-versus-fusion router',multiHop,constrained,queryTerms:count};
  if(strategy!=='adaptive')return {route:strategy,reason:'explicit-selection',multiHop,constrained,queryTerms:count};
  if(multiHop&&!constrained)return {route:'graph',reason:'multi-source relational query',multiHop,constrained,queryTerms:count};
  if(mode!=='fast'&&neuralEnabled&&!constrained&&count>=4)return {route:'semantic',reason:'semantic candidate scoring enabled',multiHop,constrained,queryTerms:count};

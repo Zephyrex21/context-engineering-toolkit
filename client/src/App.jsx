@@ -4,6 +4,7 @@ import { ApiKeyProvider } from "./context/ApiKeyContext.jsx";
 import { AmbientBackground } from "./components/AmbientBackground.jsx";
 import { ColdStartBanner } from "./components/ColdStartBanner.jsx";
 
+import { SettingsPanel } from "./components/SettingsPanel.jsx";
 import { ThemeToggle } from "./components/ThemeToggle.jsx";
 import { Home } from "./components/Home.jsx";
 
@@ -49,7 +50,7 @@ function AppShell() {
       {!isHome && <Sidebar activeTab={tab} onSelect={navigate} />}
 
       <div className="flex-1 min-w-0 flex flex-col">
-        {isHome ? <header className="studio-nav"><button onClick={()=>navigate("home")} className="font-semibold text-ink">Context Intelligence Studio</button><div className="flex gap-3 items-center"><ThemeToggle compact/><a href="https://github.com/Zephyrex21/context-engineering-toolkit" className="text-sm text-mute">GitHub</a><button className="studio-primary" onClick={()=>navigate("studio")}>Open Studio</button></div></header> : <MobileNav activeTab={tab} onSelect={navigate} />}
+        {isHome ? <header className="studio-nav"><button onClick={()=>navigate("home")} className="font-semibold text-ink">Context Intelligence Studio</button><div className="flex gap-3 items-center"><ThemeToggle compact/><SettingsPanel compact/><a href="https://github.com/Zephyrex21/context-engineering-toolkit" className="text-sm text-mute">GitHub</a><button className="studio-primary" onClick={()=>navigate("studio")}>Open Studio</button></div></header> : <MobileNav activeTab={tab} onSelect={navigate} />}
 
         <div className="max-w-7xl w-full mx-auto px-6 py-10 lg:py-12 flex-1">
           {!isHome && (
@@ -75,8 +76,7 @@ function AppShell() {
 
           <footer className="mt-14 pt-6 border-t border-line">
             <p className="text-[11px] text-mute">
-              Pipeline, Summarizer, and Evaluator use an LLM when configured (free tier — see
-              README) or your own key (Settings). Token Engine, Context Selector, and Compressor
+              Pipeline, Summarizer, and Evaluator use your own Gemini or Groq key (Settings). Token Engine, Context Selector, and Compressor
               run entirely locally, no LLM required.
             </p>
           </footer>

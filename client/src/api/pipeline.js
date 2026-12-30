@@ -2,11 +2,12 @@ import { unreachableServerMessage } from "./errorMessages.js";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3001";
 
-export async function runPipeline({ document, query, budget, referenceAnswer, meaningThreshold, apiKey, provider }) {
+export async function runPipeline({ document, query, budget, referenceAnswer, meaningThreshold, apiKey, provider, useLLM }) {
   let res;
   try {
     res = await fetch(`${API_URL}/api/pipeline/run`, {
       method: "POST",
+      redirect: "error",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         document,
@@ -16,6 +17,7 @@ export async function runPipeline({ document, query, budget, referenceAnswer, me
         meaningThreshold,
         apiKey: apiKey || undefined,
         provider,
+        useLLM,
       }),
     });
   } catch {

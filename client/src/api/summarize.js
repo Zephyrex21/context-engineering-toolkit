@@ -25,6 +25,7 @@ export function fetchSummarizeStatus() {
 export function summarizeDocument({ text, budget, chunkTokens, apiKey, provider }) {
   return request("/api/summarize/document", {
     method: "POST",
+      redirect: "error",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ text, budget, chunkTokens, apiKey: apiKey || undefined, provider }),
   });
@@ -33,6 +34,7 @@ export function summarizeDocument({ text, budget, chunkTokens, apiKey, provider 
 export function compressChatHistory({ messages, keepRecent, targetSummaryTokens, apiKey, provider }) {
   return request("/api/summarize/chat", {
     method: "POST",
+      redirect: "error",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       messages,

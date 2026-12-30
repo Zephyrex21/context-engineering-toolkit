@@ -15,7 +15,9 @@ export const generalLimiter = rateLimit({
 // single free-tier key from being exhausted by one visitor on a public
 // demo. Deliberately per-IP, not global, so one heavy user doesn't lock
 // everyone else out.
+const keylessPipeline = req => req.baseUrl === "/api/pipeline" && req.method === "POST" && req.body?.useLLM === false;
 export const llmLimiter = rateLimit({
+  skip: keylessPipeline,
   windowMs: 5 * 60_000,
   limit: Number(process.env.RATE_LIMIT_LLM_PER_5MIN) || 8,
   standardHeaders: true,
@@ -27,4 +29,4 @@ export const llmLimiter = rateLimit({
 });
 
 // Aggregate quota protects the shared provider from distributed traffic. BYOK still uses per-IP limits.
-export const sharedLlmLimiter = rateLimit({windowMs: 60_000, limit: Number(process.env.SHARED_LLM_REQUESTS_PER_MIN)||5, keyGenerator:()=>"shared-provider", skip:req=>req.method!=="POST"||(typeof req.body?.apiKey==="string"&&req.body.apiKey.trim().length>0), standardHeaders:true,legacyHeaders:false,message:{error:"Shared API quota exhausted; retry shortly or use your own key."}});
+export const sharedLlmLimiter = rateLimit({windowMs: 60_000, limit: Number(process.env.SHARED_LLM_REQUESTS_PER_MIN)||5, keyGenerator:()=>"shared-provider", skip:req=>keylessPipeline(req)||req.method!=="POST"||(typeof req.body?.apiKey==="string"&&req.body.apiKey.trim().length>0), standardHeaders:true,legacyHeaders:false,message:{error:"Shared API quota exhausted; retry shortly or use your own key."}});

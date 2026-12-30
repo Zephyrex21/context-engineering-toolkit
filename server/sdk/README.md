@@ -8,3 +8,5 @@ console.log(await api.optimize({sources:[{text:'The service uses PostgreSQL.'}],
 `context-studio --help` prints CLI options. The npm package is locally installable, not yet published to a registry.
 
 Version 2.2 accepts adaptive, graph and semantic retrieval strategies; stable fusion remains default. For semantic use balanced/fidelity mode and an operator-configured local server; inspect retrievalDiagnostics for the actual model/fallback.
+
+Version 2.3 adds experimental `learned` strategy and `compression: "extractive"` or `"llmlingua"` (optional operator runtime with fallback). See verification and compressionDiagnostics in the result.

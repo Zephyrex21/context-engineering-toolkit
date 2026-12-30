@@ -23,7 +23,7 @@ describe("Evaluator", () => {
   });
 
   it("+ add reference answer toggles the reference textarea visible", async () => {
-    vi.spyOn(evaluateApi, "fetchEvaluateStatus").mockResolvedValue({ available: true, provider: "gemini" });
+    localStorage.setItem("context-studio-byok:gemini","dummy-personal-key");
     const user = userEvent.setup();
     renderEvaluator();
 
@@ -35,7 +35,7 @@ describe("Evaluator", () => {
   });
 
   it("marks the higher-scoring side as the winner", async () => {
-    vi.spyOn(evaluateApi, "fetchEvaluateStatus").mockResolvedValue({ available: true, provider: "gemini" });
+    localStorage.setItem("context-studio-byok:gemini","dummy-personal-key");
     vi.spyOn(evaluateApi, "compareContexts").mockResolvedValue({
       raw: { answer: "Vague raw answer.", tokensIn: 200, tokensOut: 10, latencyMs: 500, costEstimate: 0.0001 },
       engineered: {
@@ -68,5 +68,6 @@ describe("Evaluator", () => {
     );
     const engineeredCard = engineeredHeading.closest("div").parentElement;
     expect(engineeredCard.textContent).toMatch(/winner/i);
+    expect(evaluateApi.compareContexts).toHaveBeenCalledWith(expect.objectContaining({apiKey:"dummy-personal-key",provider:"gemini"}));
   });
 });

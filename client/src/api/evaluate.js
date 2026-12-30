@@ -25,6 +25,7 @@ export function fetchEvaluateStatus() {
 export function compareContexts({ query, rawContext, engineeredContext, referenceAnswer, apiKey, provider }) {
   return request("/api/evaluate/compare", {
     method: "POST",
+      redirect: "error",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       query,

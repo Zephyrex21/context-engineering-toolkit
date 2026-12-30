@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.3.0 — intelligent optimization (experimental engines)
+- Browser-scoped, provider-isolated Gemini/Groq BYOK with explicit save, page-only option and clearance.
+- Optional clause extraction and LLMLingua-2 guidance adapter, exact offset verification and bounded conflict signals.
+- Trained graph-versus-fusion router, 400 disjoint-router-test runs and benchmark UI; mixed gains, fusion remains default.
+- Local neural runtime validation remains pending; no stable neural release or independent validation claim.
+
 ## 2.2.0 — advanced retrieval
 - Adaptive route selection and bounded two-hop graph retrieval, with graph association diagnostics.
 - Optional local BGE embedding and cross-encoder integration, isolated worker and lexical fallback. Real neural inference verification pending.

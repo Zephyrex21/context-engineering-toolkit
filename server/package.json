@@ -1,6 +1,6 @@
 {
   "name": "context-toolkit-server",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "type": "module",
   "private": true,
   "scripts": {
@@ -19,7 +19,9 @@
     "benchmark:external": "node benchmarks/external.js",
     "benchmark:integration": "node benchmarks/workflow-integration.js",
     "benchmark:advanced-engine": "node benchmarks/advanced-engine.js",
-    "benchmark:neural-smoke": "node benchmarks/neural-smoke.js"
+    "benchmark:neural-smoke": "node benchmarks/neural-smoke.js",
+    "benchmark:train-router": "node benchmarks/train-router.js",
+    "benchmark:learned-router": "node benchmarks/learned-router.js"
   },
   "dependencies": {
     "@huggingface/transformers": "^4.4.0",

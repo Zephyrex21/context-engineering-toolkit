@@ -15,6 +15,7 @@ if (!window.matchMedia) {
 // response so component tests aren't all forced to mock fetch just to
 // render — individual tests override this when the response matters.
 beforeEach(() => {
+  window.localStorage.clear();
   global.fetch = vi.fn(() =>
     Promise.resolve({
       ok: true,

@@ -22,13 +22,16 @@ describe("SettingsPanel", () => {
     expect(screen.getByPlaceholderText(/AIza/)).toBeInTheDocument();
   });
 
-  it("typing into the key field updates the trigger button's state", async () => {
+  it("saving a key updates the trigger and persists only on explicit save", async () => {
     const user = userEvent.setup();
     renderPanel();
 
     await user.click(screen.getByRole("button", { name: /settings/i }));
     const input = screen.getByPlaceholderText(/AIza/);
     await user.type(input, "test-key-123");
+    expect(window.localStorage.getItem("context-studio-byok:gemini")).toBeNull();
+    await user.click(screen.getByRole("button", {name:"Save key"}));
+    expect(window.localStorage.getItem("context-studio-byok:gemini")).toBe("test-key-123");
 
     expect(screen.getByText(/using your key/i)).toBeInTheDocument();
   });
@@ -40,7 +43,7 @@ describe("SettingsPanel", () => {
     await user.click(screen.getByRole("button", { name: /settings/i }));
     expect(screen.getByPlaceholderText(/AIza/)).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "groq" }));
+    await user.click(screen.getByRole("button", { name: "Groq" }));
     expect(screen.getByPlaceholderText(/gsk_/)).toBeInTheDocument();
   });
 
@@ -50,10 +53,43 @@ describe("SettingsPanel", () => {
 
     await user.click(screen.getByRole("button", { name: /settings/i }));
     await user.type(screen.getByPlaceholderText(/AIza/), "test-key");
+    await user.click(screen.getByRole("button", {name:"Save key"}));
     expect(screen.getByText(/using your key/i)).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: /clear key/i }));
     expect(screen.getByPlaceholderText(/AIza/)).toHaveValue("");
+  });
+
+  it("restores separate provider keys after refresh and removes only selected key", async () => {
+    const user = userEvent.setup();
+    let view = renderPanel();
+    await user.click(screen.getByRole("button", {name:"Settings"}));
+    await user.type(screen.getByLabelText("Provider API key"), "dummy-gemini");
+    await user.click(screen.getByRole("button", {name:"Save key"}));
+    await user.click(screen.getByRole("button", {name:"Groq"}));
+    expect(screen.getByLabelText("Provider API key")).toHaveValue("");
+    await user.type(screen.getByLabelText("Provider API key"), "dummy-groq");
+    await user.click(screen.getByRole("button", {name:"Save key"}));
+    view.unmount();
+    view=renderPanel();
+    await user.click(screen.getByRole("button", {name:/using your key/i}));
+    expect(screen.getByRole("button", {name:/Groq/})).toHaveAttribute("aria-pressed","true");
+    expect(screen.getByLabelText("Provider API key")).toHaveValue("");
+    await user.click(screen.getByRole("button", {name:"Clear key"}));
+    expect(localStorage.getItem("context-studio-byok:groq")).toBeNull();
+    expect(localStorage.getItem("context-studio-byok:gemini")).toBe("dummy-gemini");
+  });
+
+  it("supports page-only credentials without writing the key to browser storage", async () => {
+    const user=userEvent.setup(); const view=renderPanel();
+    await user.click(screen.getByRole("button", {name:"Settings"}));
+    await user.type(screen.getByLabelText("Provider API key"),"dummy-session");
+    await user.click(screen.getByRole("checkbox", {name:"Remember on this browser"}));
+    await user.click(screen.getByRole("button", {name:"Save key"}));
+    expect(screen.getByText(/Key active for this page/)).toBeInTheDocument();
+    expect(localStorage.getItem("context-studio-byok:gemini")).toBeNull();
+    view.unmount();renderPanel();
+    expect(screen.getByRole("button", {name:"Settings"})).toBeInTheDocument();
   });
 
   it("compact variant renders an icon-only trigger", () => {

@@ -11,6 +11,7 @@ function llmErrorResponse(res, err) {
   if (err.code === "NO_LLM_CONFIGURED") {
     return res.status(503).json({ error: err.message, code: err.code });
   }
+  if (err.status === 401 || err.status === 403) return res.status(403).json({error:"Provider rejected the key or model access. Check your selected provider, key and account permissions."});
   if (err.status === 429) {
     return res
       .status(429)

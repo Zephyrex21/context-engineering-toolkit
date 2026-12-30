@@ -3,6 +3,9 @@ import { NavIcon } from "./NavIcon.jsx";
 const REPO = "https://github.com/Zephyrex21/context-engineering-toolkit";
 
 const FEATURES = [
+  { id: "learned", icon: "pipeline", title: "Learned Strategy Router", status: "Experimental", description: "A compact trained linear model predicts when graph retrieval may outperform rank fusion, without another LLM call.", action: "Explore learned routing", target: "studio" },
+  { id: "lingua", icon: "compress", title: "LLMLingua-2 Compression", status: "Optional · not live", description: "Model-guided clause selection adapter with exact-span fallback and tokenizer budget checks. Local model validation is pending.", action: "Explore compression", target: "studio" },
+  { id: "verify", icon: "evaluate", title: "Context Integrity & Conflict Signals", description: "Check source offsets and pinned instructions, and surface candidate numeric or polarity disagreements with source evidence.", action: "Explore verification", target: "studio" },
   { id: "adaptive", icon: "pipeline", title: "Adaptive Context Engine", description: "Route each query to rank fusion, graph retrieval or an eligible semantic path based on its structure and token budget.", action: "Explore adaptive routing", target: "studio" },
   { id: "graph", icon: "context", title: "Multi-hop Graph Retrieval", description: "Follow up to two hops of cross-source lexical associations to surface related evidence beyond the initial matches.", action: "Explore graph retrieval", target: "studio" },
   { id: "neural", icon: "summarize", title: "Neural Ranking", status: "Optional · not live", description: "BGE embeddings and cross-encoder reranking adapters with lexical fallback. Local model inference still requires runtime validation.", action: "Read model architecture", href: REPO + "/blob/main/docs/PHASES_18_20.md" },
@@ -14,7 +17,7 @@ const FEATURES = [
 function FeaturePreview({ id }) {
   // These are explanatory diagrams, not measurements or live run results.
   return <div className={`cap-preview cap-preview-${id}`} aria-hidden="true">
-    {id === "adaptive" && <div className="cap-router">
+    {(id === "adaptive" || id === "learned") && <div className="cap-router">
       <span className="cap-node">Query</span><span className="cap-connector" />
       <span className="cap-node cap-node-primary">Router</span><span className="cap-connector" />
       <div className="cap-routes"><span>Fusion</span><span className="cap-active">Graph</span><span>Semantic</span></div>
@@ -28,11 +31,11 @@ function FeaturePreview({ id }) {
       <div className="cap-vector">{Array.from({ length: 12 }, (_, i) => <i key={i} style={{ "--cell-alpha": [0.18, 0.45, 0.8, 0.32][i % 4] }} />)}</div>
       <span className="cap-connector" /><div className="cap-rank-list"><span><i style={{ "--bar": "88%" }} /></span><span><i style={{ "--bar": "64%" }} /></span><span><i style={{ "--bar": "42%" }} /></span></div>
     </div>}
-    {id === "budget" && <div className="cap-budget">
+    {(id === "budget" || id === "lingua") && <div className="cap-budget">
       <div><span>Source</span><div className="cap-budget-blocks">{Array.from({ length: 9 }, (_, i) => <i key={i} />)}</div></div>
       <div><span>Within budget</span><div className="cap-budget-blocks cap-budget-kept">{Array.from({ length: 9 }, (_, i) => <i key={i} />)}</div></div>
     </div>}
-    {id === "trace" && <div className="cap-trace">{["Rank", "Pack", "Verify"].map((label) => <span key={label}><i /><span>{label}</span><b>✓</b></span>)}</div>}
+    {(id === "trace" || id === "verify") && <div className="cap-trace">{["Rank", "Pack", "Verify"].map((label) => <span key={label}><i /><span>{label}</span><b>✓</b></span>)}</div>}
     {id === "benchmark" && <div className="cap-benchmark">{["SQuAD 2.0", "HotpotQA", "SciFact"].map(label => <span key={label}><i />{label}</span>)}<span className="cap-comparison">BM25 / Studio</span></div>}
   </div>;
 }

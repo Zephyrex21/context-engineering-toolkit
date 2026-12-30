@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Context Intelligence Studio
-  version: 2.2.0
+  version: 2.3.0
 servers:
   - url: http://localhost:3001/api/v2
   - url: https://context-toolkit-server.onrender.com/api/v2
@@ -22,7 +22,8 @@ paths:
               required: [text]
               properties:
                 text: {type: string, maxLength: 100000}
-                model: {type: string, default: gpt-4}
+                compression: {type: string, enum: [none, extractive, llmlingua], default: none}
+              model: {type: string, default: gpt-4}
       responses:
         '200': {description: Token count and tokenizer metadata}
         '400': {description: Invalid input}
@@ -82,7 +83,8 @@ components:
               query: {type: string, minLength: 1, maxLength: 4000}
               budget: {type: integer, minimum: 1, maximum: 16000, default: 512}
               mode: {type: string, enum: [auto, fast, balanced, fidelity], default: balanced}
-              strategy: {type: string, enum: [fusion, bm25, classic, adaptive, semantic, graph], default: fusion}
+              strategy: {type: string, enum: [fusion, bm25, classic, adaptive, semantic, graph, learned], default: fusion}
+              compression: {type: string, enum: [none, extractive, llmlingua], default: none}
               model: {type: string, default: gpt-4}
               facts:
                 type: array
@@ -97,6 +99,8 @@ components:
       properties:
         context: {type: string}
         strategy: {type: string}
+        compressionDiagnostics: {type: object}
+        verification: {type: object, description: Source integrity and bounded lexical conflict signals}
         effectiveMode: {type: string}
         retrievalDiagnostics: {type: object, description: "Optional adaptive route, local model fallback and graph association diagnostics."}
         quality:

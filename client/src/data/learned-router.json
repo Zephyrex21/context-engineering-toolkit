@@ -1,0 +1,238 @@
+{
+  "trainingCases": 80,
+  "holdoutCases": 40,
+  "trainingRows": 160,
+  "runs": 400,
+  "budgets": [
+    192,
+    384
+  ],
+  "methods": [
+    "bm25",
+    "fusion",
+    "adaptive",
+    "learned",
+    "learned-compact"
+  ],
+  "limitations": "Disjoint IDs from router training; these public cases were previously included in external lexical validation, not a new independent dataset. Local single-process latency, no neural inference or answer-quality measurement.",
+  "datasets": {
+    "hotpotqa": {
+      "cases": 20,
+      "metrics": {
+        "192": {
+          "bm25": {
+            "recall": 0.5125,
+            "complete": 0.2,
+            "budgetCompliance": 1,
+            "provenanceValidity": 1,
+            "medianMs": 40,
+            "p95Ms": 77,
+            "graphRoutes": 0,
+            "compactedSegments": 0
+          },
+          "fusion": {
+            "recall": 0.5125,
+            "complete": 0.2,
+            "budgetCompliance": 1,
+            "provenanceValidity": 1,
+            "medianMs": 38,
+            "p95Ms": 59,
+            "graphRoutes": 0,
+            "compactedSegments": 0
+          },
+          "adaptive": {
+            "recall": 0.5333333333333334,
+            "complete": 0.25,
+            "budgetCompliance": 1,
+            "provenanceValidity": 1,
+            "medianMs": 36,
+            "p95Ms": 75,
+            "graphRoutes": 5,
+            "compactedSegments": 0
+          },
+          "learned": {
+            "recall": 0.5083333333333334,
+            "complete": 0.2,
+            "budgetCompliance": 1,
+            "provenanceValidity": 1,
+            "medianMs": 43,
+            "p95Ms": 63,
+            "graphRoutes": 11,
+            "compactedSegments": 0
+          },
+          "learned-compact": {
+            "recall": 0.5083333333333334,
+            "complete": 0.2,
+            "budgetCompliance": 1,
+            "provenanceValidity": 1,
+            "medianMs": 33,
+            "p95Ms": 77,
+            "graphRoutes": 11,
+            "compactedSegments": 1
+          }
+        },
+        "384": {
+          "bm25": {
+            "recall": 0.6416666666666667,
+            "complete": 0.35,
+            "budgetCompliance": 1,
+            "provenanceValidity": 1,
+            "medianMs": 56,
+            "p95Ms": 85,
+            "graphRoutes": 0,
+            "compactedSegments": 0
+          },
+          "fusion": {
+            "recall": 0.6333333333333334,
+            "complete": 0.35,
+            "budgetCompliance": 1,
+            "provenanceValidity": 1,
+            "medianMs": 57,
+            "p95Ms": 99,
+            "graphRoutes": 0,
+            "compactedSegments": 0
+          },
+          "adaptive": {
+            "recall": 0.7,
+            "complete": 0.4,
+            "budgetCompliance": 1,
+            "provenanceValidity": 1,
+            "medianMs": 60,
+            "p95Ms": 91,
+            "graphRoutes": 5,
+            "compactedSegments": 0
+          },
+          "learned": {
+            "recall": 0.6583333333333334,
+            "complete": 0.35,
+            "budgetCompliance": 1,
+            "provenanceValidity": 1,
+            "medianMs": 60,
+            "p95Ms": 100,
+            "graphRoutes": 5,
+            "compactedSegments": 0
+          },
+          "learned-compact": {
+            "recall": 0.6583333333333334,
+            "complete": 0.35,
+            "budgetCompliance": 1,
+            "provenanceValidity": 1,
+            "medianMs": 53,
+            "p95Ms": 91,
+            "graphRoutes": 5,
+            "compactedSegments": 1
+          }
+        }
+      }
+    },
+    "scifact": {
+      "cases": 20,
+      "metrics": {
+        "192": {
+          "bm25": {
+            "recall": 0.675,
+            "complete": 0.65,
+            "budgetCompliance": 1,
+            "provenanceValidity": 1,
+            "medianMs": 212,
+            "p95Ms": 474,
+            "graphRoutes": 0,
+            "compactedSegments": 0
+          },
+          "fusion": {
+            "recall": 0.775,
+            "complete": 0.75,
+            "budgetCompliance": 1,
+            "provenanceValidity": 1,
+            "medianMs": 229,
+            "p95Ms": 487,
+            "graphRoutes": 0,
+            "compactedSegments": 0
+          },
+          "adaptive": {
+            "recall": 0.775,
+            "complete": 0.75,
+            "budgetCompliance": 1,
+            "provenanceValidity": 1,
+            "medianMs": 216,
+            "p95Ms": 561,
+            "graphRoutes": 0,
+            "compactedSegments": 0
+          },
+          "learned": {
+            "recall": 0.775,
+            "complete": 0.75,
+            "budgetCompliance": 1,
+            "provenanceValidity": 1,
+            "medianMs": 218,
+            "p95Ms": 512,
+            "graphRoutes": 2,
+            "compactedSegments": 0
+          },
+          "learned-compact": {
+            "recall": 0.775,
+            "complete": 0.75,
+            "budgetCompliance": 1,
+            "provenanceValidity": 1,
+            "medianMs": 165,
+            "p95Ms": 303,
+            "graphRoutes": 2,
+            "compactedSegments": 2
+          }
+        },
+        "384": {
+          "bm25": {
+            "recall": 0.825,
+            "complete": 0.8,
+            "budgetCompliance": 1,
+            "provenanceValidity": 1,
+            "medianMs": 336,
+            "p95Ms": 830,
+            "graphRoutes": 0,
+            "compactedSegments": 0
+          },
+          "fusion": {
+            "recall": 0.825,
+            "complete": 0.8,
+            "budgetCompliance": 1,
+            "provenanceValidity": 1,
+            "medianMs": 347,
+            "p95Ms": 943,
+            "graphRoutes": 0,
+            "compactedSegments": 0
+          },
+          "adaptive": {
+            "recall": 0.825,
+            "complete": 0.8,
+            "budgetCompliance": 1,
+            "provenanceValidity": 1,
+            "medianMs": 351,
+            "p95Ms": 958,
+            "graphRoutes": 0,
+            "compactedSegments": 0
+          },
+          "learned": {
+            "recall": 0.825,
+            "complete": 0.8,
+            "budgetCompliance": 1,
+            "provenanceValidity": 1,
+            "medianMs": 362,
+            "p95Ms": 832,
+            "graphRoutes": 0,
+            "compactedSegments": 0
+          },
+          "learned-compact": {
+            "recall": 0.825,
+            "complete": 0.8,
+            "budgetCompliance": 1,
+            "provenanceValidity": 1,
+            "medianMs": 316,
+            "p95Ms": 496,
+            "graphRoutes": 0,
+            "compactedSegments": 0
+          }
+        }
+      }
+    }
+  }
+}

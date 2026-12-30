@@ -49,6 +49,7 @@ async function callGemini(prompt, apiKey, {systemPrompt,signal}={}) {
   const res = await withTimeout(
     fetch(url, {
       method: "POST",
+      redirect: "error",
       signal: signal ? AbortSignal.any([signal,AbortSignal.timeout(LLM_TIMEOUT_MS)]) : AbortSignal.timeout(LLM_TIMEOUT_MS),
       headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
       body: JSON.stringify({ ...(systemPrompt?{systemInstruction:{parts:[{text:systemPrompt}]}}:{}), contents: [{ parts: [{ text: prompt }] }], generationConfig: { maxOutputTokens: 2048 } }),
@@ -73,6 +74,7 @@ async function callGroq(prompt, apiKey, {systemPrompt,signal}={}) {
   const res = await withTimeout(
     fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
+      redirect: "error",
       signal: signal ? AbortSignal.any([signal,AbortSignal.timeout(LLM_TIMEOUT_MS)]) : AbortSignal.timeout(LLM_TIMEOUT_MS),
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
       body: JSON.stringify({

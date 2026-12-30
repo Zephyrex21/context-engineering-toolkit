@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { fetchEvaluateStatus, compareContexts } from "../api/evaluate.js";
+import { useState } from "react";
+import { compareContexts } from "../api/evaluate.js";
 import { useApiKey } from "../context/ApiKeyContext.jsx";
 import { NoLLMConfigured } from "./NoLLMConfigured.jsx";
 
@@ -77,8 +77,6 @@ function ResultCard({ title, data, score, scoreMethod, isWinner }) {
 
 export function Evaluator() {
   const { apiKey, provider: userProvider, hasKey } = useApiKey();
-  const [serverAvailable, setServerAvailable] = useState(null);
-  const [serverProvider, setServerProvider] = useState(null);
 
   const [query, setQuery] = useState(SAMPLE_QUERY);
   const [rawContext, setRawContext] = useState(SAMPLE_RAW);
@@ -89,15 +87,6 @@ export function Evaluator() {
   const [result, setResult] = useState(null);
   const [status, setStatus] = useState("idle");
   const [errorMsg, setErrorMsg] = useState("");
-
-  useEffect(() => {
-    fetchEvaluateStatus()
-      .then((s) => {
-        setServerAvailable(s.available);
-        setServerProvider(s.provider);
-      })
-      .catch(() => setServerAvailable(false));
-  }, []);
 
   async function run() {
     setStatus("loading");
@@ -119,14 +108,8 @@ export function Evaluator() {
     }
   }
 
-  if (serverAvailable === null) {
-    return <p className="text-sm text-mute">Checking LLM availability...</p>;
-  }
-  const available = serverAvailable || hasKey;
-  if (!available) {
-    return <NoLLMConfigured />;
-  }
-  const activeProvider = hasKey ? userProvider : serverProvider;
+  if (!hasKey) return <NoLLMConfigured />;
+  const activeProvider = userProvider;
 
   const rawWins = result && result.scoring.raw !== null && result.scoring.engineered !== null
     ? result.scoring.engineered > result.scoring.raw

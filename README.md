@@ -60,6 +60,10 @@ The cross-dataset validation suite evaluates 200 HotpotQA multi-hop questions an
 
 Adaptive routing, bounded two-hop cross-source graph association, and optional local BGE embeddings/cross-encoder reranking are now available as explicit strategies. The stable fusion default is preserved. The 80-case lexical regression produced 320 new runs with 100% budget and provenance compliance; graph retrieval improved HotpotQA at 384 tokens but regressed on SciFact, so it remains opt-in. Real neural model inference needs an authorized runtime smoke after the environment blocked unexpected telemetry. [Architecture, results and configuration](docs/PHASES_18_20.md).
 
+## Intelligent optimization and verification (2.3)
+
+Optional clause-level extraction, an operator-only LLMLingua-2 guidance adapter (real model runtime unverified), bounded conflict signals and a trained linear graph-versus-fusion strategy router. Evaluated on 40 question/claim IDs disjoint from router training at two budgets and five methods (400 runs). All budget and provenance checks passed; learned ranking is experimental and gains are mixed. Stable fusion remains the default. [Release protocol, benchmarks and limitations](docs/PHASES_21_25.md).
+
 ## Architecture
 
 ```mermaid
@@ -106,7 +110,7 @@ Optional server environment variables:
 | ENABLE_SHARED_LLM=true | Explicitly enable shared-provider v2 evaluation (off by default) |
 | MONGO_URI | Optional legacy aggregate metrics |
 
-Provider quota and model access are not guaranteed. No billing upgrade is required for keyless optimization. BYOK sends the supplied key and context to the backend and selected provider; do not use sensitive sources without appropriate authorization.
+Use Settings on the homepage or workspace to configure Gemini or Groq. Explicitly save a key with Remember enabled for persistence only in this browser; uncheck for page-only use. The browser Summarizer and Evaluator require a personal key and the Pipeline remains keyless without one. Local storage is not encrypted and scripts on this origin can read it; clear keys on shared devices. Provider quota and model access are not guaranteed. No billing upgrade is required for keyless optimization. BYOK sends the supplied key and context to the backend and selected provider; do not use sensitive sources without appropriate authorization.
 
 ## API and integrations
 
@@ -183,6 +187,11 @@ The GitHub Actions workflows run server tests, controlled and real-data benchmar
 | 18 | Adaptive context engine | Implemented: deterministic route selection; experimental |
 | 19 | Semantic ranking | Optional BGE adapter implemented; real-model smoke blocked/pending |
 | 20 | Graph retrieval | Bounded graph implemented and regression-tested; mixed benchmark results |
+| 21 | LLMLingua-2 compression | Optional local adapter and exact-clause fallback implemented; real-model runtime validation pending |
+| 22 | Context verification and contradictions | Exact provenance/pin checks and bounded lexical conflict signals implemented |
+| 23 | Learned strategy routing | Trained linear model implemented; experimental, fusion remains default |
+| 24 | Comparative benchmarking and performance | 400 disjoint-router-test runs, 100% budget/provenance compliance; production speed and neural accuracy pending |
+| 25 | Production release | 2.3.0 experimental engine update; stable neural/research acceptance gates remain open |
 
 See [remaining release gates](docs/REVIVAL.md) and [2.1 evidence](docs/PHASES_10_17.md). Earlier development history: [build log](docs/BUILD_LOG.md), [original writeup](docs/WRITEUP.md). Historical screenshots in `docs/screenshots` depict the previous interface.
 

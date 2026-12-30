@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import { runPipeline } from "../api/pipeline.js";
-import { fetchEvaluateStatus } from "../api/evaluate.js";
 import { useApiKey } from "../context/ApiKeyContext.jsx";
 import { AnimatedNumber } from "./AnimatedNumber.jsx";
 import { StageIcon } from "./StageIcon.jsx";
@@ -78,7 +77,6 @@ const STATUS_LABEL = {
 
 export function PipelineVisualizer() {
   const { apiKey, provider: userProvider, hasKey } = useApiKey();
-  const [serverLlmAvailable, setServerLlmAvailable] = useState(null);
 
   const [document, setDocument] = useState(SAMPLE_DOCUMENT);
   const [query, setQuery] = useState(SAMPLE_QUERY);
@@ -90,13 +88,7 @@ export function PipelineVisualizer() {
   const [revealIndex, setRevealIndex] = useState(-1);
   const [activeDetail, setActiveDetail] = useState(null);
 
-  useEffect(() => {
-    fetchEvaluateStatus()
-      .then((s) => setServerLlmAvailable(s.available))
-      .catch(() => setServerLlmAvailable(false));
-  }, []);
-
-  const llmAvailable = serverLlmAvailable || hasKey;
+  const llmAvailable = hasKey;
 
   useEffect(() => {
     if (!result) return undefined;
@@ -111,7 +103,7 @@ export function PipelineVisualizer() {
     setRevealIndex(-1);
     setActiveDetail(null);
     try {
-      const r = await runPipeline({ document, query, budget, apiKey, provider: apiKey ? userProvider : undefined });
+      const r = await runPipeline({ document, query, budget, apiKey, provider: apiKey ? userProvider : undefined, useLLM: hasKey });
       setResult(r);
       setStatus("idle");
     } catch (err) {
@@ -167,7 +159,7 @@ export function PipelineVisualizer() {
           </button>
           {!llmAvailable && (
             <span className="text-[11px] text-mute text-center">
-              no LLM configured — summarize/evaluate stages will show as skipped
+              Add your key in Settings to enable LLM summarize/evaluate stages.
             </span>
           )}
         </div>

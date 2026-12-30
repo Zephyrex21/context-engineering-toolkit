@@ -1,6 +1,6 @@
 import { API_URL } from './errorMessages.js';
 export async function streamOptimization(input, {signal,onStage=()=>{}}={}) {
-  const res=await fetch(`${API_URL}/api/v2/stream`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(input),signal});
+  const res=await fetch(`${API_URL}/api/v2/stream`,{method:'POST',redirect:'error',headers:{'Content-Type':'application/json'},body:JSON.stringify(input),signal});
   if(!res.ok)throw new Error((await res.json().catch(()=>({}))).error||`Request failed (${res.status})`);
   if(!res.body)throw new Error('Streaming is unavailable.');
   const reader=res.body.getReader();const decoder=new TextDecoder();let buffer='',result;

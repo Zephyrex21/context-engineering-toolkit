@@ -1,5 +1,4 @@
-import { useEffect, useState } from "react";
-import { fetchSummarizeStatus } from "../api/summarize.js";
+import { useState } from "react";
 import { useApiKey } from "../context/ApiKeyContext.jsx";
 import { DocumentSummarizer } from "./DocumentSummarizer.jsx";
 import { ChatCompressor } from "./ChatCompressor.jsx";
@@ -7,29 +6,9 @@ import { NoLLMConfigured } from "./NoLLMConfigured.jsx";
 
 export function Summarizer() {
   const { apiKey, provider: userProvider, hasKey } = useApiKey();
-  const [serverAvailable, setServerAvailable] = useState(null); // null = checking
-  const [serverProvider, setServerProvider] = useState(null);
   const [mode, setMode] = useState("document");
-
-  useEffect(() => {
-    fetchSummarizeStatus()
-      .then((s) => {
-        setServerAvailable(s.available);
-        setServerProvider(s.provider);
-      })
-      .catch(() => setServerAvailable(false));
-  }, []);
-
-  if (serverAvailable === null) {
-    return <p className="text-sm text-mute">Checking LLM availability...</p>;
-  }
-
-  const available = serverAvailable || hasKey;
-  if (!available) {
-    return <NoLLMConfigured />;
-  }
-
-  const activeProvider = hasKey ? userProvider : serverProvider;
+  if (!hasKey) return <NoLLMConfigured />;
+  const activeProvider = userProvider;
 
   return (
     <div className="flex flex-col gap-5">

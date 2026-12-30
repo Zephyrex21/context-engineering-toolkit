@@ -13,62 +13,52 @@ function GearIcon() {
   );
 }
 
-function KeyPanel({ apiKey, setApiKey, provider, setProvider, hasKey }) {
+export function KeyPanel({ inline = false }) {
+  const { provider, setProvider, configuredProviders } = useApiKey();
   return (
-    <div className="w-80 rounded-xl border border-line bg-surface p-4 shadow-card dark:shadow-card-dark flex flex-col gap-3">
+    <div className={`${inline ? "w-full max-w-md" : "w-[min(22rem,calc(100vw-2rem))]"} rounded-xl border border-line bg-surface p-4 shadow-card dark:shadow-card-dark flex flex-col gap-3`}>
       <div>
-        <span className="text-[11px] tracking-[0.18em] text-mute uppercase block mb-1">
-          Bring your own key
-        </span>
-        <p className="text-[11px] text-mute leading-relaxed">
-          Optional. Bypasses the shared provider quota, not per-visitor limits. Sent per request; stored only in memory until refresh.
-        </p>
+        <h3 className="font-semibold text-sm text-ink">Your AI provider</h3>
+        <p className="text-xs text-mute leading-relaxed mt-1">Use your own API quota for LLM features. Core context optimization stays keyless.</p>
       </div>
-
-      <div className="flex gap-1 rounded-lg border border-line p-1 w-fit">
-        {["gemini", "groq"].map((p) => (
-          <button
-            key={p}
-            type="button"
-            onClick={() => setProvider(p)}
-            aria-pressed={provider === p}
-            className={`px-2.5 py-1 rounded-xl text-[11px] font-mono uppercase transition-colors ${
-              provider === p ? "bg-gauge/15 text-gauge" : "text-mute hover:text-ink/70"
-            }`}
-          >
-            {p}
-          </button>
-        ))}
+      <div className="flex gap-1 rounded-lg border border-line p-1">
+        {["gemini", "groq"].map(p => <button key={p} type="button" onClick={() => setProvider(p)} aria-pressed={provider === p}
+          className={`flex-1 px-2.5 py-2 rounded-lg text-xs font-medium transition-colors ${provider === p ? "bg-gauge/15 text-gauge" : "text-mute hover:text-ink"}`}>
+          {p === "gemini" ? "Gemini" : "Groq"}{configuredProviders.includes(p) && <span className="ml-1.5 text-safe" aria-label="key configured">●</span>}
+        </button>)}
       </div>
-
-      <input
-        type="password"
-        aria-label="Provider API key"
-        maxLength={512}
-        value={apiKey}
-        onChange={(e) => setApiKey(e.target.value)}
-        placeholder={provider === "gemini" ? "AIza..." : "gsk_..."}
-        autoComplete="off"
-        spellCheck={false}
-        className="w-full rounded-lg bg-void border border-line px-3 py-2 text-[13px] font-mono text-ink focus:outline-none focus:ring-1 focus:ring-gauge/60"
-      />
-
-      {hasKey && (
-        <button
-          type="button"
-          onClick={() => setApiKey("")}
-          className="text-[11px] font-mono text-mute hover:text-danger self-start"
-        >
-          clear key
-        </button>
-      )}
-
-      <p className="text-[10px] text-mute leading-relaxed">
-        Get a free Gemini key at aistudio.google.com, or a free Groq key at console.groq.com —
-        neither requires a credit card.
-      </p>
+      <KeyEditor key={provider} />
+      <p className="text-[11px] text-mute leading-relaxed">Get an API key from <a className="text-gauge underline" href="https://aistudio.google.com/app/apikey" target="_blank" rel="noreferrer">Google AI Studio</a> or <a className="text-gauge underline" href="https://console.groq.com/keys" target="_blank" rel="noreferrer">Groq Console</a>. Provider limits and billing depend on your account.</p>
     </div>
   );
+}
+
+function KeyEditor() {
+  const { provider, apiKey, remembered, hasKey, saveKey, clearKey } = useApiKey();
+  const [draft, setDraft] = useState("");
+  const [remember, setRemember] = useState(remembered || !hasKey);
+  const [notice, setNotice] = useState(null);
+  function save(e) {
+    e.preventDefault();
+    const result = saveKey(provider, draft || apiKey, remember);
+    setNotice(result);
+    if (result.ok) setDraft("");
+  }
+  return <form onSubmit={save} className="flex flex-col gap-3">
+    {hasKey && <p className="text-xs text-safe" role="status">{remembered ? "Key saved on this browser" : "Key active for this page"} · not provider-verified</p>}
+    <label className="text-xs font-medium text-ink">Provider API key
+      <input type="password" aria-label="Provider API key" maxLength={512} value={draft} onChange={e => {setDraft(e.target.value);setNotice(null);}}
+        placeholder={hasKey ? "Enter a replacement key" : provider === "gemini" ? "AIza..." : "gsk_..."} autoComplete="off" spellCheck={false}
+        className="mt-1.5 w-full rounded-lg bg-void border border-line px-3 py-2 text-[13px] font-mono text-ink focus:outline-none focus:ring-1 focus:ring-gauge/60" />
+    </label>
+    <label className="flex items-center gap-2 text-xs text-ink"><input type="checkbox" checked={remember} onChange={e=>setRemember(e.target.checked)} />Remember on this browser</label>
+    <p className="text-[11px] text-mute leading-relaxed">Remembering stores the key in this site's local storage, readable by scripts on this origin. Only use on a trusted device. Requests send the key and input over HTTPS to our backend and selected provider; the app does not persist keys server-side.</p>
+    <div className="flex items-center gap-3">
+      <button type="submit" disabled={!draft.trim() && !hasKey} className="studio-primary flex-1">Save key</button>
+      {hasKey && <button type="button" onClick={()=>{const result=clearKey(provider);setNotice(result);if(result.ok)setDraft("");}} className="text-xs text-mute hover:text-danger">Clear key</button>}
+    </div>
+    {notice && <p role="status" className={`text-xs ${notice.ok ? "text-safe" : "text-danger"}`}>{notice.message}</p>}
+  </form>;
 }
 
 /**
@@ -107,7 +97,7 @@ function useDismissableOpen() {
 }
 
 export function SettingsPanel({ compact = false }) {
-  const { apiKey, setApiKey, provider, setProvider, hasKey } = useApiKey();
+  const { hasKey } = useApiKey();
   const { open, setOpen, wrapperRef } = useDismissableOpen();
 
   if (compact) {
@@ -125,8 +115,8 @@ export function SettingsPanel({ compact = false }) {
           <GearIcon />
         </button>
         {open && (
-          <div className="absolute right-0 top-full mt-2 z-30">
-            <KeyPanel apiKey={apiKey} setApiKey={setApiKey} provider={provider} setProvider={setProvider} hasKey={hasKey} />
+          <div className="fixed left-4 right-4 top-24 sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 z-30">
+            <KeyPanel />
           </div>
         )}
       </div>
@@ -148,7 +138,7 @@ export function SettingsPanel({ compact = false }) {
       </button>
       {open && (
         <div className="absolute left-0 bottom-full mb-2 z-30">
-          <KeyPanel apiKey={apiKey} setApiKey={setApiKey} provider={provider} setProvider={setProvider} hasKey={hasKey} />
+          <KeyPanel />
         </div>
       )}
     </div>

@@ -12,6 +12,15 @@ describe('Advanced Studio routes',()=>{
   fireEvent.click(screen.getByRole('button',{name:'Optimize context'}));
   expect(await screen.findByRole('heading',{name:'Retrieval route'})).toBeInTheDocument();
   expect(screen.getByText(/2 nodes · 2 directed links/)).toBeInTheDocument();
-  expect(streamOptimization).toHaveBeenCalledWith(expect.objectContaining({strategy:'graph'}),expect.any(Object));
+  expect(streamOptimization).toHaveBeenCalledWith(expect.objectContaining({strategy:'graph',evaluate:false,apiKey:undefined}),expect.any(Object));
+ });
+ it('sends only the active personal key for opt-in evaluation',async()=>{
+  localStorage.setItem('context-studio-byok:groq','dummy-owned-groq');
+  localStorage.setItem('context-studio-byok:provider','groq');
+  render(<ApiKeyProvider><Studio/></ApiKeyProvider>);
+  fireEvent.click(screen.getByRole('checkbox',{name:/optional external LLM evaluation/i}));
+  fireEvent.click(screen.getByRole('button',{name:'Optimize context'}));
+  expect(streamOptimization).toHaveBeenLastCalledWith(expect.objectContaining({evaluate:true,provider:'groq',apiKey:'dummy-owned-groq'}),expect.any(Object));
+  await screen.findByRole('heading',{name:'Retrieval route'});
  });
 });

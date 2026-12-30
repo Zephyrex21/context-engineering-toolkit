@@ -30,12 +30,13 @@ export async function runPipeline({
   model = "gpt-4",
   provider,
   apiKey,
+  useLLM,
 }) {
   const originalTokens = countTokens(document, model).count;
   // A visitor-supplied key makes the LLM "available" regardless of what's
   // configured server-side — bring-your-own-key bypasses the server check
   // entirely, same as it does one level down in llmClient.
-  const llmAvailable = getAvailableProvider(provider) !== null || Boolean(apiKey);
+  const llmAvailable = useLLM === false ? false : useLLM === true ? Boolean(apiKey) : getAvailableProvider(provider) !== null || Boolean(apiKey);
 
   // Stage 1 — scissors: select relevant chunks from the full document.
   // Chunk size is scaled to the selection budget, not left at the
@@ -107,7 +108,7 @@ export async function runPipeline({
       }
     }
   } catch (err) {
-    summarizeStage = { triggered: false, error: err.message };
+    summarizeStage = { triggered: false, error: "Provider request failed. Check your key, model access and quota." };
   }
 
   // Stage 4 — gauge: prove it against the raw, unprocessed original.
@@ -125,7 +126,7 @@ export async function runPipeline({
       });
       evaluateStage = { skipped: false, ...compareResult };
     } catch (err) {
-      evaluateStage = { skipped: true, error: err.message };
+      evaluateStage = { skipped: true, error: "Provider request failed. Check your key, model access and quota." };
     }
   }
 

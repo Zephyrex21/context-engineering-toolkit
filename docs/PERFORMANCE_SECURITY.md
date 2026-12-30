@@ -43,7 +43,7 @@ Production smoke test for commit `002550f`: Vercel served the new CSP and securi
 | Resource exhaustion | JSON and input limits, bounded segmentation and legacy/v2 concurrency, request deadlines; reject excess with 503 | In-process limits, no distributed quota or DDoS protection |
 | Cross-origin browser requests | Explicit allowlist, preflight handling, CSP and frame restrictions | CORS is not authentication; direct HTTP clients can call the public demo |
 | Malformed requests | Validate media type, shape, tokenizer, provider, parameter ranges, body size, and bounded chunk overrides | Further application-specific fuzzing is recommended |
-| Exposure of submitted inputs or keys | No-store response headers, no raw error stacks, BYOK only in volatile frontend state, no new Studio persistence | Providers receive submitted data if evaluation enabled; no secret or personal-data upload recommended |
+| Exposure of submitted inputs or keys | No-store response headers, no raw error stacks, BYOK explicit browser storage or volatile state (2.3; not encrypted, origin scripts can read it), no new Studio persistence | Providers receive submitted data if evaluation enabled; no secret or personal-data upload recommended |
 | Prompt manipulation | Separate system instruction from structured evidence; strict judge-score parser and bounded outputs | LLM is not a security boundary; injection resistance is not proved |
 | Abandoned requests | SSE cancellation, bounded deadlines, abort propagated to supported provider calls | Native synchronous computations cannot be interrupted mid-call |
 | Dependency vulnerabilities | Updated lockfiles, high-severity audit gate in CI | Public advisories are incomplete; audit does not substitute for a penetration test |

@@ -56,8 +56,8 @@ describe("Home", () => {
     const { container } = render(<Home onNavigate={onNavigate} />);
     const section = screen.getByRole("region", { name: "Advanced capabilities" });
     expect(container.querySelector(".home-hero").nextElementSibling).toBe(section);
-    expect(section.querySelectorAll("article")).toHaveLength(6);
-    expect(screen.getByText("Optional · not live")).toBeInTheDocument();
+    expect(section.querySelectorAll("article")).toHaveLength(9);
+    expect(screen.getAllByText("Optional · not live")[0]).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Read model architecture" })).toHaveAttribute("href", expect.stringContaining("PHASES_18_20.md"));
     await user.click(screen.getByRole("button", { name: "Explore adaptive routing" }));
     expect(onNavigate).toHaveBeenLastCalledWith("studio");
