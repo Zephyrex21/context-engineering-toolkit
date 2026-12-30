@@ -1,14 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { useApiKey } from "../context/ApiKeyContext.jsx";
 
-function GearIcon() {
+function ApiKeyIcon() {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" className="w-4 h-4">
-      <circle cx="12" cy="12" r="3.2" />
-      <path
-        d="M12 3v2.5M12 18.5V21M21 12h-2.5M5.5 12H3M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8M18.4 18.4l-1.8-1.8M7.4 7.4L5.6 5.6"
-        strokeLinecap="round"
-      />
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4" aria-hidden="true">
+      <path d="M15.5 3a5.5 5.5 0 0 0-4.78 8.23L3 19v2h4v-3h3v-3l3.27-3.27A5.5 5.5 0 1 0 15.5 3Z" />
+      <circle cx="16" cy="8" r="1" fill="currentColor" stroke="none" />
     </svg>
   );
 }
@@ -107,12 +104,13 @@ export function SettingsPanel({ compact = false }) {
           type="button"
           onClick={() => setOpen((v) => !v)}
           aria-label="Settings"
+          title="AI provider and API keys"
           aria-expanded={open}
           className={`p-2 rounded-full border transition-colors ${
             hasKey ? "border-safe/50 text-safe bg-safe/10" : "border-line text-mute hover:text-ink"
           }`}
         >
-          <GearIcon />
+          <ApiKeyIcon />
         </button>
         {open && (
           <div className="fixed left-4 right-4 top-24 sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 z-30">
@@ -129,11 +127,12 @@ export function SettingsPanel({ compact = false }) {
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
+        title="AI provider and API keys"
         className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[13px] font-medium transition-colors ${
           hasKey ? "text-safe bg-safe/10" : "text-ink/75 hover:bg-line/50 hover:text-ink"
         }`}
       >
-        <GearIcon />
+        <ApiKeyIcon />
         {hasKey ? "Using your key" : "Settings"}
       </button>
       {open && (
