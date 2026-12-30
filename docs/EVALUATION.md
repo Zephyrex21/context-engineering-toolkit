@@ -37,3 +37,6 @@ Four of four paired requests completed using Groq `openai/gpt-oss-20b`. At 96 to
 ## Phase 9 regression note
 
 The segmentation performance change passed the same 600-run retrieval regression without changing aggregate gold-span recall or budget compliance. The four-pair live answer-quality pilot above is a Phase 8 snapshot; Phase 9 adds separate system instructions and structured source evidence, so its provider outputs require a fresh answer-quality study before claiming equivalence.
+
+## Advanced retrieval experiment (2.1)
+The historical results above use the classic strategy. See [the new 1,000-question, 10,000-run experiment](PHASES_10_17.md) for the separate fusion study, confidence intervals, raw data and multi-model runner.

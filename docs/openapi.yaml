@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Context Intelligence Studio
-  version: 2.0.0
+  version: 2.1.0
 servers:
   - url: http://localhost:3001/api/v2
   - url: https://context-toolkit-server.onrender.com/api/v2
@@ -10,7 +10,7 @@ paths:
     get:
       responses:
         '200':
-          description: Version and optimizer capacity
+          description: Version, capacity and anonymous process-local HTTP counters
   /tokens:
     post:
       requestBody:
@@ -81,7 +81,8 @@ components:
                     pinned: {type: boolean, default: false}
               query: {type: string, minLength: 1, maxLength: 4000}
               budget: {type: integer, minimum: 1, maximum: 16000, default: 512}
-              mode: {type: string, enum: [fast, balanced, fidelity], default: balanced}
+              mode: {type: string, enum: [auto, fast, balanced, fidelity], default: balanced}
+              strategy: {type: string, enum: [fusion, bm25, classic], default: fusion}
               model: {type: string, default: gpt-4}
               facts:
                 type: array
@@ -95,6 +96,15 @@ components:
       type: object
       properties:
         context: {type: string}
+        strategy: {type: string}
+        effectiveMode: {type: string}
+        quality:
+          type: object
+          properties:
+            queryTermCoverage: {type: number}
+            budgetUtilization: {type: number}
+            sourceCoverage: {type: number}
+            duplicateSegmentsRemoved: {type: integer}
         originalTokens: {type: integer}
         finalTokens: {type: integer}
         reductionPercent: {type: number}

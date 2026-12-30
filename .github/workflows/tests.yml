@@ -34,6 +34,15 @@ jobs:
           curl -fsSL --retry 2 https://rajpurkar.github.io/SQuAD-explorer/dataset/dev-v2.0.json -o /tmp/squad-dev.json
           npm run benchmark:real -- --dataset /tmp/squad-dev.json --check
 
+      - name: Advanced evaluation smoke and workflow cases
+        working-directory: server
+        run: |
+          npm run benchmark:advanced -- --dataset /tmp/squad-dev.json --questions 20
+          npm run benchmark:cases
+          npm pack ./sdk --dry-run
+      - name: Python SDK tests
+        run: PYTHONPATH=packages/python/src python3 -m unittest discover -s packages/python/tests
+
   client-tests:
     name: Client tests + build
     runs-on: ubuntu-latest

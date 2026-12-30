@@ -17,7 +17,7 @@ count('warm up tokenizer');
 if(!liveOnly)for(const c of cases){const raw=c.sources.map(s=>s.text).join('\n\n');for(const budget of budgets){
   const chunks=baselineChunks(c.sources,budget);
   const methods={prefix:prefixBaseline(c.sources,budget),bm25:bm25Baseline(chunks,c.query,budget)};
-  methods.studio=await optimizeContext({sources:c.sources,query:c.query,budget,mode:'fast'});
+  methods.studio=await optimizeContext({sources:c.sources,query:c.query,budget,mode:'fast',strategy:'classic'});
   for(const [method,r] of Object.entries(methods)){const tokens=count(r.context);rows.push({id:c.id,article:c.article,answerable:c.answerable,budget,method,tokens,rawTokens:count(raw),goldSpanRetained:goldSpanRecall(c,r),budgetCompliant:tokens<=budget,latencyMs:r.latencyMs??null});}
 }}
 const summary={dataset:'SQuAD 2.0 development set',datasetSHA256:sha,seed:SEED,cases:cases.length,answerable:cases.filter(c=>c.answerable).length,unanswerable:cases.filter(c=>!c.answerable).length,budgets,methods:{}};

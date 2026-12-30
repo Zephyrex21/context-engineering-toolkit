@@ -1,4 +1,5 @@
 import express from "express";
+import {createTelemetry} from "./middleware/telemetry.js";
 import { v2Router } from "./v2/router.js";
 import cors from "cors";
 import { healthRouter } from "./routes/health.js";
@@ -15,13 +16,14 @@ import { validateRequest } from "./middleware/security.js";
 
 export function createApp({clientOrigin=process.env.CLIENT_ORIGIN||"http://localhost:5173"}={}) {
 const app=express();
+const telemetry=createTelemetry();app.locals.telemetry=telemetry;app.use(telemetry.middleware);
 const allowedOrigins=clientOrigin.split(",").map(s=>s.trim()).filter(Boolean);
 app.disable("x-powered-by");
 // Trust a single known reverse proxy only on Render or when explicitly configured.
 if (process.env.RENDER === "true" || process.env.TRUST_PROXY_HOPS === "1") app.set("trust proxy", 1);
 app.use((req,res,next)=>{res.set({"X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer","X-Frame-Options":"DENY","Content-Security-Policy":"default-src 'none'; frame-ancestors 'none'","Cache-Control":"no-store"});next();});
 app.use((req,res,next)=>{const origin=req.get("Origin");if(origin&&!allowedOrigins.includes(origin))return res.status(403).json({error:"Origin not allowed."});next();});
-app.use(cors({ origin: allowedOrigins }));
+app.use(cors({ origin: allowedOrigins, exposedHeaders:["X-Request-ID","Retry-After"] }));
 app.use(express.json({ limit: "1mb", strict: true }));
 app.use("/api", generalLimiter, validateRequest);
 

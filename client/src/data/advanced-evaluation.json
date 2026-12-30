@@ -1,0 +1,147 @@
+{
+  "summary": {
+    "dataset": "SQuAD 2.0 dev, disjoint question IDs from Phase 8; article overlap possible",
+    "datasetSHA256": "80a5225e94905956a6446d296ca1093975c4d3b3260f1d6c8f68bc2ab77182d8",
+    "questions": 1000,
+    "answerable": 800,
+    "methods": [
+      "prefix",
+      "bm25",
+      "tfidf",
+      "classic",
+      "fusion"
+    ],
+    "budgets": [
+      96,
+      192
+    ],
+    "runs": 10000,
+    "metrics": {
+      "96": {
+        "prefix": {
+          "goldSpanRecall": 0.0825,
+          "mrr": 0.08125,
+          "budgetCompliance": 1,
+          "medianReduction": 0.9248826291079812,
+          "medianLatencyMs": 2,
+          "pairedRecallDelta": -0.8,
+          "paired95CI": [
+            -0.8275,
+            -0.77
+          ]
+        },
+        "bm25": {
+          "goldSpanRecall": 0.8825,
+          "mrr": 0.8227500000000001,
+          "budgetCompliance": 1,
+          "medianReduction": 0.9254901960784314,
+          "medianLatencyMs": 13,
+          "pairedRecallDelta": 0,
+          "paired95CI": [
+            0,
+            0
+          ]
+        },
+        "tfidf": {
+          "goldSpanRecall": 0.8575,
+          "mrr": 0.785991071428571,
+          "budgetCompliance": 1,
+          "medianReduction": 0.9255813953488372,
+          "medianLatencyMs": 13,
+          "pairedRecallDelta": -0.025,
+          "paired95CI": [
+            -0.0375,
+            -0.0125
+          ]
+        },
+        "classic": {
+          "goldSpanRecall": 0.86125,
+          "mrr": 0.7996666666666665,
+          "budgetCompliance": 1,
+          "medianReduction": 0.9255069289158643,
+          "medianLatencyMs": 29,
+          "pairedRecallDelta": -0.02125,
+          "paired95CI": [
+            -0.035,
+            -0.0075
+          ]
+        },
+        "fusion": {
+          "goldSpanRecall": 0.89125,
+          "mrr": 0.8345625000000001,
+          "budgetCompliance": 1,
+          "medianReduction": 0.9254079254079254,
+          "medianLatencyMs": 27,
+          "pairedRecallDelta": 0.00875,
+          "paired95CI": [
+            0,
+            0.01875
+          ]
+        }
+      },
+      "192": {
+        "prefix": {
+          "goldSpanRecall": 0.15375,
+          "mrr": 0.12458333333333334,
+          "budgetCompliance": 1,
+          "medianReduction": 0.8497652582159625,
+          "medianLatencyMs": 6,
+          "pairedRecallDelta": -0.77375,
+          "paired95CI": [
+            -0.805,
+            -0.745
+          ]
+        },
+        "bm25": {
+          "goldSpanRecall": 0.9275,
+          "mrr": 0.8361913919413921,
+          "budgetCompliance": 1,
+          "medianReduction": 0.8505254736535874,
+          "medianLatencyMs": 22,
+          "pairedRecallDelta": 0,
+          "paired95CI": [
+            0,
+            0
+          ]
+        },
+        "tfidf": {
+          "goldSpanRecall": 0.91125,
+          "mrr": 0.8005238095238097,
+          "budgetCompliance": 1,
+          "medianReduction": 0.8503132740873409,
+          "medianLatencyMs": 23,
+          "pairedRecallDelta": -0.01625,
+          "paired95CI": [
+            -0.02625,
+            -0.00625
+          ]
+        },
+        "classic": {
+          "goldSpanRecall": 0.91125,
+          "mrr": 0.8138556547619045,
+          "budgetCompliance": 1,
+          "medianReduction": 0.8504090150858459,
+          "medianLatencyMs": 40,
+          "pairedRecallDelta": -0.01625,
+          "paired95CI": [
+            -0.0275,
+            -0.005
+          ]
+        },
+        "fusion": {
+          "goldSpanRecall": 0.93625,
+          "mrr": 0.8485396513209014,
+          "budgetCompliance": 1,
+          "medianReduction": 0.8508289358329455,
+          "medianLatencyMs": 37,
+          "pairedRecallDelta": 0.00875,
+          "paired95CI": [
+            0.0025,
+            0.0175
+          ]
+        }
+      }
+    },
+    "limitations": "Retrieval gold-span recall and MRR, not answer correctness; baseline latency excludes shared segmentation, engine latency includes it."
+  }
+}

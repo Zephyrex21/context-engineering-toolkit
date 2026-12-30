@@ -30,3 +30,6 @@
 - [ ] Production field performance, external penetration test, sustained multi-user production capacity and larger blinded answer-quality experiment.
 
 Keep the previous production deployment available for rollback. Set Render root to server and Vercel root to client; do not change paid plans or rotate credentials automatically. Deploy backend first when coordinating a manual release. Check /api/health and /api/v2/status, then keyless optimization and SSE. Roll back on persistent 5xx or contract mismatch.
+
+## Phases 10–17 (2.1 release candidate)
+See [implementation and measured evidence](PHASES_10_17.md) and [changelog](../CHANGELOG.md). Phase 10–15 code deliverables are implemented; Phase 11, 15, 16 and 17 have external validation or release gates remaining. Do not mark them fully validated from authored fixtures, local bursts or a single retrieval dataset.

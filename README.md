@@ -11,7 +11,7 @@ A free-tier-first context engineering workbench for developers building LLM appl
 ## What you can do
 
 - Import up to 12 text sources and pin mandatory instructions or evidence.
-- Rank chunks using lexical TF-IDF or hybrid local embeddings, with a lexical fallback.
+- Rank chunks using query-local BM25, stemmed lexical matching, TF-IDF and rank fusion, optionally augmented by local embeddings.
 - Pack extractive context against an explicit tokenizer budget; inspect retained source offsets, duplicates and omitted chunks.
 - Check specified evidence strings and stream actual execution stages with cancellation.
 - Export optimized context and JSON results; optionally compare raw and optimized contexts with a bring-your-own-key LLM.
@@ -37,6 +37,18 @@ A reproducible SQuAD 2.0 development-set study compares prefix, BM25 and Studio 
 ## Performance and security (Phase 9)
 
 Route-level code splitting, bounded segmentation, request validation, local concurrency limits, security headers and dependency remediation. [Measured audit, reproducible checks and remaining risks](docs/PERFORMANCE_SECURITY.md) · [Quality workflow](https://github.com/Zephyrex21/context-engineering-toolkit/actions/workflows/quality.yml).
+
+## Advanced evaluation (2.1 release candidate)
+
+1,000 SQuAD 2.0 question IDs disjoint from the earlier study, five methods and two budgets (10,000 runs). All runs complied with the token budget.
+
+| Method | Gold-span recall @96 | Gold-span recall @192 |
+| --- | ---: | ---: |
+| BM25 | 88.25% | 92.75% |
+| Classic Studio | 86.13% | 91.13% |
+| Rank fusion | **89.13%** | **93.63%** |
+
+The gain is +0.875 percentage points at both budgets; the 96-token paired confidence interval includes zero. This measures retrieval evidence, not answer correctness. [Full protocol, raw results and limitations](docs/PHASES_10_17.md).
 
 ## Architecture
 
@@ -110,7 +122,7 @@ const result = await studio.optimize({
 console.log(result.context);
 ```
 
-CLI: `cd server && npm run cli -- optimize input.json` or `npm run cli -- tokens input.txt`. The CLI optimizer runs offline in fast mode.
+CLI: `cd server && npm run cli -- optimize input.json` or `npm run cli -- tokens input.txt`. The local CLI optimizer runs offline in fast mode. Install the remote CLI/JS SDK using `npm install ./server/sdk` from repository root; Python SDK: `pip install ./packages/python`. Registry publication is pending. See [changelog](CHANGELOG.md).
 
 Local MCP configuration (replace the absolute path):
 
@@ -150,7 +162,15 @@ The GitHub Actions workflows run server tests, controlled and real-data benchmar
 | 7 | Release and documentation | Implemented: README, API contract, release notes and verification checklist |
 | 8 | Evaluation and scientific credibility | Implemented: SQuAD 2.0, BM25 and prefix baselines, limited provider pilot; larger answer-quality study pending |
 | 9 | Performance and security | Implemented: security fixes, dependency audit, concurrency and Lighthouse checks; external audit and performance targets remain |
+| 10 | Advanced context retrieval | Implemented; single-dataset gain, broader validation pending |
+| 11 | Scientific evaluation | 10,000 retrieval runs; multi-model answer-quality evaluation pending |
+| 12 | Intelligent context optimization | Implemented: auto mode, fidelity deduplication, diagnostics |
+| 13 | Workspace UX and performance | Implemented; independent performance target verification pending |
+| 14 | Developer ecosystem | Installable JS/Python SDK, CLI, MCP, Docker; registry publication pending |
+| 15 | Production reliability | Request telemetry, validation and bounded load check; external audit pending |
+| 16 | Real-world validation | 5 authored scenarios; independent users and case studies pending |
+| 17 | Stable release | 2.1 release candidate; external acceptance gates pending |
 
-See [remaining release gates](docs/REVIVAL.md). Earlier development history: [build log](docs/BUILD_LOG.md), [original writeup](docs/WRITEUP.md). Historical screenshots in `docs/screenshots` depict the previous interface.
+See [remaining release gates](docs/REVIVAL.md) and [2.1 evidence](docs/PHASES_10_17.md). Earlier development history: [build log](docs/BUILD_LOG.md), [original writeup](docs/WRITEUP.md). Historical screenshots in `docs/screenshots` depict the previous interface.
 
 MIT · Built by [Saurabh Raj Shekhar (Zephyrex21)](https://github.com/Zephyrex21).

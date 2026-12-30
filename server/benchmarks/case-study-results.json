@@ -1,0 +1,50 @@
+{
+  "type": "Self-authored workflow fixtures; not independent usage or real-answer evaluation",
+  "results": [
+    {
+      "scenario": "Code migration",
+      "originalTokens": 1452,
+      "finalTokens": 29,
+      "reductionPercent": 98,
+      "budgetCompliant": true,
+      "factRetention": 1,
+      "provenanceValid": true
+    },
+    {
+      "scenario": "RAG support",
+      "originalTokens": 1456,
+      "finalTokens": 33,
+      "reductionPercent": 97.7,
+      "budgetCompliant": true,
+      "factRetention": 1,
+      "provenanceValid": true
+    },
+    {
+      "scenario": "Research notes",
+      "originalTokens": 1452,
+      "finalTokens": 29,
+      "reductionPercent": 98,
+      "budgetCompliant": true,
+      "factRetention": 1,
+      "provenanceValid": true
+    },
+    {
+      "scenario": "Conversation memory",
+      "originalTokens": 1449,
+      "finalTokens": 26,
+      "reductionPercent": 98.2,
+      "budgetCompliant": true,
+      "factRetention": 1,
+      "provenanceValid": true
+    },
+    {
+      "scenario": "Agent tool memory",
+      "originalTokens": 1451,
+      "finalTokens": 28,
+      "reductionPercent": 98.1,
+      "budgetCompliant": true,
+      "factRetention": 1,
+      "provenanceValid": true
+    }
+  ]
+}

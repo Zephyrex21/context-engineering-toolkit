@@ -1,0 +1,7 @@
+{
+  "name":"@zephyrex21/context-studio","version":"2.1.0","type":"module","license":"MIT",
+  "description":"HTTP client and CLI for Context Intelligence Studio",
+  "exports":{".":{"types":"./index.d.ts","import":"./index.js"}},
+  "types":"./index.d.ts","bin":{"context-studio":"./bin/context-studio.js"},
+  "files":["index.js","index.d.ts","bin","README.md","LICENSE"],"engines":{"node":">=20"}
+}

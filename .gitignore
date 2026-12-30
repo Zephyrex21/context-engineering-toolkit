@@ -6,3 +6,10 @@ dist/
 
 # Local Lighthouse output
 client/audit-results/
+
+# Local evaluation and package builds
+paired-results.local.json
+__pycache__/
+*.egg-info/
+packages/python/build/
+packages/python/dist/

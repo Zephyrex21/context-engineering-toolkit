@@ -1,0 +1,11 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+[project]
+name = "context-studio-client"
+version = "2.1.0"
+description = "Dependency-free HTTP client for Context Intelligence Studio"
+requires-python = ">=3.9"
+license = {text = "MIT"}
+[tool.setuptools.packages.find]
+where = ["src"]
